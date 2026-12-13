@@ -37,7 +37,7 @@ export const SectionLabel = ({
 }) => {
   if (activeStyle() === "line") {
     return (
-      <div className={`flex w-full items-center justify-start gap-4 self-stretch ${className}`}>
+      <div data-mascot-anchor={text} className={`flex w-full items-center justify-start gap-4 self-stretch ${className}`}>
         <span className="h-px w-12 shrink-0 bg-[var(--gold)]" />
         <span className="font-mono text-xs uppercase tracking-[0.5em] text-[var(--gold)]">
           {n} / {text}
@@ -47,7 +47,7 @@ export const SectionLabel = ({
   }
 
   return (
-    <div className={`flex w-full self-stretch ${align === "center" ? "justify-center" : "justify-start"} ${className}`}>
+    <div data-mascot-anchor={text} className={`flex w-full self-stretch ${align === "center" ? "justify-center" : "justify-start"} ${className}`}>
       <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.3em] text-white/90">
         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--gold)]" />
         {n} / {text}

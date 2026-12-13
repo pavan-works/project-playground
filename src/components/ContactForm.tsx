@@ -73,8 +73,10 @@ export const ContactForm = () => {
   // the corner mascot mirrors the form: thinks while sending, cheers on success, puzzled on errors
   useEffect(() => {
     if (status === "sending") mascotReact("think", 15_000);
-    else if (status === "sent") mascotReact("celebrate", 3600);
+    else if (status === "sent")
+      mascotReact("celebrate", 3600, f.first.trim() ? `Thanks, ${f.first.trim().split(" ")[0]}! He'll reply soon.` : undefined);
     else if (status === "error") mascotReact("confused", 2800);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
 
   const set = <K extends keyof Fields>(k: K, v: Fields[K]) => {

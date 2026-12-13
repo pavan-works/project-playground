@@ -523,6 +523,8 @@ const ProjectCard = ({
     <motion.button
       type="button"
       onClick={() => onOpen(item)}
+      data-mascot="wow"
+      data-mascot-reach="0"
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
