@@ -94,7 +94,7 @@ export const ResumeButton = ({ className = "", label = "Resume" }: { className?:
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className={className}>
+      <button type="button" onClick={() => setOpen(true)} className={className} data-mascot="curious">
         <FileText className="h-4 w-4" />
         {label}
       </button>

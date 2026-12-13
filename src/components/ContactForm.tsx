@@ -1,6 +1,7 @@
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { track } from "../lib/analytics";
+import { mascotReact } from "../lib/mascot";
 import {
   AlertTriangle,
   Check,
@@ -69,6 +70,13 @@ export const ContactForm = () => {
   const [company, setCompany] = useState(""); // honeypot: hidden from people, bots fill it in
   const startedAt = useRef(Date.now());
 
+  // the corner mascot mirrors the form: thinks while sending, cheers on success, puzzled on errors
+  useEffect(() => {
+    if (status === "sending") mascotReact("think", 15_000);
+    else if (status === "sent") mascotReact("celebrate", 3600);
+    else if (status === "error") mascotReact("confused", 2800);
+  }, [status]);
+
   const set = <K extends keyof Fields>(k: K, v: Fields[K]) => {
     setF((p) => ({ ...p, [k]: v }));
     setErrors((p) => ({ ...p, [k]: undefined }));
@@ -96,7 +104,10 @@ export const ContactForm = () => {
     if (status === "sending") return;
     const e = validate();
     setErrors(e);
-    if (Object.keys(e).length) return;
+    if (Object.keys(e).length) {
+      mascotReact("confused", 2400);
+      return;
+    }
 
     setStatus("sending");
     setServerError("");
@@ -321,6 +332,7 @@ export const ContactForm = () => {
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <button
             type="submit"
+            data-mascot="love"
             disabled={status === "sending"}
             className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--gold)] px-7 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-black shadow-[0_0_30px_-6px_rgba(34,211,238,0.8)] transition-all hover:-translate-y-0.5 hover:shadow-[0_0_40px_-4px_rgba(34,211,238,1)] disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0"
           >

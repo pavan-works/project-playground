@@ -36,6 +36,7 @@ import { createPortal } from "react-dom";
 import { PORTFOLIO_DATA, JOURNEY, JOURNEY_QUOTE, type Project } from "./data";
 import portraitCutout from "./assets/portrait-smile.webp";
 import { AnimatedNav } from "./components/AnimatedNav";
+import { Mascot } from "./components/Mascot";
 import { SectionLabel } from "./components/SectionLabel";
 import { JourneySlides } from "./components/JourneySlides";
 import { Skillset } from "./components/Skillset";
@@ -1094,6 +1095,7 @@ const Contact = () => (
           key={c.label}
           href={c.href}
           target={c.href.startsWith("mailto:") ? undefined : "_blank"}
+          data-mascot="happy"
           rel="noreferrer"
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -1273,6 +1275,7 @@ export default function PortfolioLanding() {
         <Contact />
       </main>
       <Footer />
+      <Mascot />
       
     </div>
     </MotionConfig>

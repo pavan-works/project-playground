@@ -141,6 +141,7 @@ export function AnimatedNav() {
         />
         <a
           href="#contact"
+          data-mascot="love"
           className="inline-flex h-12 items-center gap-2 rounded-full bg-[var(--gold)] px-5 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-black shadow-[0_0_30px_-8px_rgba(34,211,238,0.9)] transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_0_36px_-4px_rgba(255,255,255,0.8)]"
         >
           Hire Me
@@ -162,6 +163,7 @@ export function AnimatedNav() {
         />
         <a
           href="#contact"
+          data-mascot="love"
           className="inline-flex h-10 items-center whitespace-nowrap rounded-full bg-[var(--gold)] px-5 font-mono text-[11px] font-semibold uppercase tracking-[0.15em] text-black"
         >
           Hire Me
