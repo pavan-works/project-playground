@@ -48,6 +48,7 @@ import { ResumeButton, ResumeModal } from "./components/ResumeModal";
 import { SoftSkills, Achievements } from "./components/SoftSkillsAchievements";
 import logoGmail from "./assets/logos/gmail.svg";
 import { track } from "./lib/analytics";
+import { mascotReact } from "./lib/mascot";
 
 const Hero = () => {
   return (
@@ -89,6 +90,7 @@ const Hero = () => {
       <motion.img
         src={portraitCutout}
         alt="Solige Pullaiah"
+        data-mascot-portrait
         initial={{ y: 40 }}
         animate={{ y: 0 }}
         transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
@@ -901,11 +903,21 @@ const Works = () => {
   const [openPaper, setOpenPaperRaw] = useState<Project | null>(null);
   // count a case study when it is opened (not when it is closed)
   const setOpenProject = (p: Project | null) => {
-    if (p) track("case_study_open", { project: p.title });
+    if (p) {
+      track("case_study_open", { project: p.title });
+      mascotReact("wow", 4200, `Here's ${p.title} — let's dive into how I built it! 🚀`);
+    } else if (openProject) {
+      mascotReact("idle", 0);
+    }
     setOpenProjectRaw(p);
   };
   const setOpenPaper = (p: Project | null) => {
-    if (p) track("case_study_open", { project: p.title });
+    if (p) {
+      track("case_study_open", { project: p.title });
+      mascotReact("think", 4200, `Reading ${p.title} — my research paper & results! 🧠`);
+    } else if (openPaper) {
+      mascotReact("idle", 0);
+    }
     setOpenPaperRaw(p);
   };
 

@@ -74,7 +74,7 @@ export const ContactForm = () => {
   useEffect(() => {
     if (status === "sending") mascotReact("think", 15_000);
     else if (status === "sent")
-      mascotReact("celebrate", 3600, f.first.trim() ? `Thanks, ${f.first.trim().split(" ")[0]}! He'll reply soon.` : undefined);
+      mascotReact("celebrate", 3600, f.first.trim() ? `Thanks, ${f.first.trim().split(" ")[0]}! I'll reply soon.` : undefined);
     else if (status === "error") mascotReact("confused", 2800);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);

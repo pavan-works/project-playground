@@ -1,16 +1,26 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Download, ExternalLink, FileText, X } from "lucide-react";
 import { track } from "../lib/analytics";
+import { mascotReact } from "../lib/mascot";
 
 export const RESUME_URL = "/Solige_Pullaiah_Resume_AI.pdf";
 const RESUME_FILENAME = "Solige_Pullaiah_Resume_AI.pdf";
 
 export const ResumeModal = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
+  const wasOpen = useRef(false);
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      if (wasOpen.current) {
+        wasOpen.current = false;
+        mascotReact("idle", 0);
+      }
+      return;
+    }
+    wasOpen.current = true;
     track("resume_preview_open");
+    mascotReact("curious", 4200, "Here's my full resume — feel free to preview or download! 📄");
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -51,6 +61,7 @@ export const ResumeModal = ({ open, onClose }: { open: boolean; onClose: () => v
                 <a
                   href={RESUME_URL}
                   download={RESUME_FILENAME}
+                  onClick={() => mascotReact("celebrate", 2600, "Downloaded! Thanks for checking out my resume. ✨")}
                   className="inline-flex items-center gap-2 rounded-full bg-[var(--gold)] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-black transition-colors hover:bg-white"
                 >
                   <Download className="h-4 w-4" /> Download
@@ -59,6 +70,7 @@ export const ResumeModal = ({ open, onClose }: { open: boolean; onClose: () => v
                   href={RESUME_URL}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => mascotReact("happy", 2400, "Opened in a new tab! 📄")}
                   className="hidden items-center gap-2 rounded-full border border-white/25 px-4 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-white/92 transition-colors hover:border-[var(--gold)] hover:text-white sm:inline-flex"
                 >
                   <ExternalLink className="h-4 w-4" /> Open

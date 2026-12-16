@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Briefcase, TrendingUp } from "lucide-react";
 import { GROWTH_STAGES, WORK_PROJECTS, type WorkProject } from "../data";
 import { ProjectVisual } from "./ProjectVisual";
+import { mascotReact } from "../lib/mascot";
 
 const HRUDAI_URL = "https://hrud.ai/";
 
@@ -32,7 +33,13 @@ const ProjectCard = ({ p, index }: { p: WorkProject; index: number }) => {
       <div
         ref={ref}
         onMouseMove={onMove}
-        className="group relative h-full overflow-hidden rounded-3xl border border-white/15 bg-[#0b1017]/90 transition-all duration-500 hover:-translate-y-1.5 hover:border-[rgba(var(--rgb),0.6)]"
+        data-mascot="wow"
+        data-mascot-reach="0"
+        onClick={(e) => {
+          if ((e.target as Element | null)?.closest("a")) return;
+          mascotReact("wow", 3600, `${p.title} — one of my key builds at Hrud.ai! ⚡`);
+        }}
+        className="group relative h-full cursor-pointer overflow-hidden rounded-3xl border border-white/15 bg-[#0b1017]/90 transition-all duration-500 hover:-translate-y-1.5 hover:border-[rgba(var(--rgb),0.6)]"
         style={{ "--rgb": rgb } as React.CSSProperties}
       >
         <div
@@ -181,7 +188,10 @@ const GrowthPath = () => {
                 role="tab"
                 aria-selected={isActive}
                 type="button"
-                onClick={() => setActive(i)}
+                onClick={() => {
+                  setActive(i);
+                  mascotReact("happy", 2800, `${g.label} at Hrud.ai — ${g.summary}`);
+                }}
                 className={`rounded-full border px-4 py-2 font-mono text-xs tracking-wider transition-all duration-300 ${
                   isActive
                     ? "border-[var(--gold)] bg-[var(--gold)] text-black shadow-[0_0_24px_-4px_rgba(34,211,238,0.8)]"
@@ -289,7 +299,16 @@ export const WorkExperience = () => {
                 aria-selected={active}
                 aria-controls={`work-panel-${t.id}`}
                 tabIndex={active ? 0 : -1}
-                onClick={() => setTab(t.id)}
+                onClick={() => {
+                  setTab(t.id);
+                  mascotReact(
+                    t.id === "projects" ? "wow" : "curious",
+                    3400,
+                    t.id === "projects"
+                      ? `Here are the ${WORK_PROJECTS.length} production systems I built at Hrud.ai! ⚡`
+                      : "My growth at Hrud.ai — from AI Intern to AI Engineer.",
+                  );
+                }}
                 onKeyDown={onTabKey}
                 className={`relative z-10 flex-1 rounded-full px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors md:flex-none md:px-7 md:text-xs md:tracking-[0.18em] ${
                   active ? "text-black" : "text-white/90 hover:text-white"

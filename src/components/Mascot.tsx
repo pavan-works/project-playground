@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type JSX, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type JSX, type PointerEvent as ReactPointerEvent } from "react";
 import {
   AnimatePresence,
   animate,
@@ -31,12 +31,15 @@ import {
 const INK = "#062a33"; // deep teal-black: softer than pure black against the cyan body
 const ROSE = "#fb7185";
 const CLOUD = "#e9fbff";
-const TYPE_MS = 32;
+const TYPE_MS = 22;
 const NEAR_PX = 80;
 const LOOK_AROUND_MS = 9_000;
 const DROWSY_AFTER_MS = 20_000;
 const SLEEP_AFTER_MS = 30_000;
-const NAV_CLEARANCE = 84; // never perch under the floating nav
+const NAV_CLEARANCE = 84; // never drop home spot under the floating nav
+const PERCH_MIN_TOP = 115; // above-label perch needs room above the section label
+const PERCH_LEAVE_TOP = 100;
+const PERCH_STICKY_TOP = 16; // sticky labels (e.g. My Process) sit near top-6: perch beside them instead of above
 const HOME_KEY = "byte-home";
 const TUCK_KEY = "byte-tucked";
 
@@ -197,7 +200,18 @@ const MouthPart = ({ mouth }: { mouth: Mouth }) => {
       m = <ellipse cx={60} cy={85} rx={2.9} ry={3.5} fill={INK} />;
       break;
     case "talk":
-      m = <ellipse cx={60} cy={84.6} rx={3.2} ry={2.6} fill={INK} />;
+      m = (
+        <motion.ellipse
+          cx={60}
+          cy={84.6}
+          rx={3.1}
+          ry={2.8}
+          fill={INK}
+          style={{ transformOrigin: "60px 84.6px" }}
+          animate={{ scaleY: [0.35, 1.15, 0.45, 1, 0.35] }}
+          transition={{ duration: 0.36, repeat: Infinity, ease: "easeInOut" }}
+        />
+      );
       break;
     case "small-o":
       m = <ellipse cx={60} cy={85} rx={1.9} ry={2.3} fill={INK} />;
@@ -392,7 +406,18 @@ const ParticleView = ({ p, done }: { p: Particle; done: () => void }) => (
  * A thought cloud that types its line out, so the mascot feels like it is talking.
  * The full sentence is laid out invisibly first, so the cloud never grows while typing.
  */
-const ThoughtCloud = ({ text, side, onTyped }: { text: string; side: "right" | "up"; onTyped: () => void }) => {
+const ThoughtCloud = ({
+  text,
+  side,
+  alignRight = false,
+  onTyped,
+}: {
+  text: string;
+  side: "right" | "up";
+  alignRight?: boolean;
+  onTyped: () => void;
+}) => {
+  const chars = useMemo(() => Array.from(text), [text]);
   const [n, setN] = useState(0);
   const typed = useRef(onTyped);
   typed.current = onTyped;
@@ -402,26 +427,28 @@ const ThoughtCloud = ({ text, side, onTyped }: { text: string; side: "right" | "
     const id = setInterval(() => {
       i += 1;
       setN(i);
-      if (i >= text.length) {
+      if (i >= chars.length) {
         clearInterval(id);
         typed.current();
       }
     }, TYPE_MS);
     return () => clearInterval(id);
-  }, [text]);
-  const typing = n < text.length;
+  }, [chars]);
+  const typing = n < chars.length;
   const place =
     side === "right"
       ? "left-[calc(100%+14px)] top-[-4px] origin-left"
-      : "bottom-[calc(100%+18px)] left-[28%] origin-bottom-left";
+      : alignRight
+        ? "bottom-[calc(100%+18px)] right-[28%] origin-bottom-right"
+        : "bottom-[calc(100%+18px)] left-[28%] origin-bottom-left";
 
   return (
     <motion.div
       aria-hidden="true"
       initial={{ opacity: 0, scale: 0.8, y: 6 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.85, y: 4, transition: { duration: 0.18 } }}
-      transition={{ type: "spring", stiffness: 320, damping: 22 }}
+      exit={{ opacity: 0, scale: 0.85, y: 4, transition: { duration: 0.16 } }}
+      transition={{ type: "spring", stiffness: 360, damping: 24 }}
       className={`pointer-events-none absolute ${place} w-max max-w-[min(250px,calc(100vw-96px))] md:max-w-[280px]`}
     >
       <div className="relative rounded-[20px] px-4 py-2.5 shadow-[0_14px_34px_-12px_rgba(34,211,238,0.6)]" style={{ background: CLOUD }}>
@@ -432,7 +459,7 @@ const ThoughtCloud = ({ text, side, onTyped }: { text: string; side: "right" | "
         <p className="relative grid font-sans text-[13px] font-medium leading-snug text-[#062a33]">
           <span className="invisible col-start-1 row-start-1">{text}</span>
           <span className="col-start-1 row-start-1">
-            {text.slice(0, n)}
+            {chars.slice(0, n).join("")}
             {typing && <span className="ml-px inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-[#062a33]" />}
           </span>
         </p>
@@ -442,6 +469,11 @@ const ThoughtCloud = ({ text, side, onTyped }: { text: string; side: "right" | "
         <>
           <span className="absolute -left-2.5 bottom-3 h-2.5 w-2.5 rounded-full" style={{ background: CLOUD }} />
           <span className="absolute -left-[18px] bottom-1 h-1.5 w-1.5 rounded-full" style={{ background: CLOUD }} />
+        </>
+      ) : alignRight ? (
+        <>
+          <span className="absolute -bottom-2.5 right-3 h-2.5 w-2.5 rounded-full" style={{ background: CLOUD }} />
+          <span className="absolute -bottom-[18px] right-1 h-1.5 w-1.5 rounded-full" style={{ background: CLOUD }} />
         </>
       ) : (
         <>
@@ -458,6 +490,7 @@ const ThoughtCloud = ({ text, side, onTyped }: { text: string; side: "right" | "
 const isDesktop = () => window.innerWidth >= 768;
 const sizeNow = () => (isDesktop() ? 72 : 52);
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const isModalOpen = () => !!document.querySelector('[role="dialog"][aria-modal="true"]');
 const readJSON = <T,>(k: string): T | null => {
   try {
     return JSON.parse(sessionStorage.getItem(k) ?? "null") as T | null;
@@ -482,13 +515,15 @@ export const Mascot = () => {
   const [held, setHeld] = useState(false);
   const [listening, setListening] = useState(false);
   const [idleLevel, setIdleLevel] = useState<0 | 1 | 2>(2); // 0 awake, 1 drowsy, 2 asleep — arrives asleep
+  const idleLevelRef = useRef<0 | 1 | 2>(2);
+  idleLevelRef.current = idleLevel;
   const [armsOverride, setArmsOverride] = useState<Arms | null>(null);
   const [blink, setBlink] = useState(false);
-  const [talkOpen, setTalkOpen] = useState(false);
   const [particles, setParticles] = useState<Particle[]>([]);
+  const [alignRight, setAlignRight] = useState(false);
 
   // where it is
-  const [shown, setShown] = useState(false); // the hero's corners carry text: it arrives after the hero
+  const [shown] = useState(true); // visible right after splash; sits beside the portrait on the hero
   const [tucked, setTucked] = useState(() => readJSON<boolean>(TUCK_KEY) === true);
   const tuckedRef = useRef(tucked);
   tuckedRef.current = tucked;
@@ -508,18 +543,44 @@ export const Mascot = () => {
   const woke = useRef(false);
 
   // motion values: eyes, position, gestures
-  const lookX = useSpring(0, { stiffness: 120, damping: 14 });
-  const lookY = useSpring(0, { stiffness: 120, damping: 14 });
+  const lookX = useSpring(0, { stiffness: 240, damping: 20 });
+  const lookY = useSpring(0, { stiffness: 240, damping: 20 });
   const lookHold = useRef(0); // until when something other than the cursor decides where it looks
-  const posX = useSpring(0, { stiffness: 90, damping: 18, mass: 0.9 });
-  const posY = useSpring(0, { stiffness: 90, damping: 18, mass: 0.9 });
-  const tilt = useTransform(useVelocity(posX), [-1400, 0, 1400], [-16, 0, 16]);
+  const posX = useSpring(0, { stiffness: 180, damping: 22, mass: 0.65 });
+  const posY = useSpring(0, { stiffness: 180, damping: 22, mass: 0.65 });
+  const tilt = useTransform(useVelocity(posX), [-1400, 0, 1400], [-14, 0, 14]);
   const jy = useMotionValue(0);
   const sx = useMotionValue(1);
   const sy = useMotionValue(1);
   const spin = useMotionValue(0);
   const shadowScale = useTransform(jy, [-70, 0], [0.45, 1]);
   const shadowOpacity = useTransform(jy, [-70, 0], [0.2, 0.55]);
+  // look somewhere on purpose for a while; the cursor takes over again after `ms`
+  const gazeAt = (x: number, y: number, ms: number) => {
+    lookHold.current = performance.now() + ms;
+    lookX.set(x);
+    lookY.set(y);
+  };
+
+  // head turn: the gaze, read as how far the head turns (-1…1). Things on the front of the
+  // sphere slide toward the look and foreshorten as they near the rim, the far cheek squashes,
+  // the antenna leans — a 3/4 left or right, a look up or down, without leaving 2D.
+  // asleep or seeing stars, the head stays put: no following the cursor with closed eyes
+  const turnGain = useSpring(1, { stiffness: 200, damping: 22 });
+  const turnX = useTransform([lookX, turnGain], ([v, g]: number[]) => clamp(v / 3.6, -1, 1) * g);
+  const turnY = useTransform([lookY, turnGain], ([v, g]: number[]) => clamp(v / 2.8, -1, 1) * g);
+  const faceX = useTransform(turnX, (t) => t * 9);
+  const faceY = useTransform(turnY, (t) => t * 6.5);
+  const faceSX = useTransform(turnX, (t) => 1 - Math.abs(t) * 0.16);
+  const faceSY = useTransform(turnY, (t) => 1 - Math.abs(t) * 0.12);
+  const cheekX = useTransform(turnX, (t) => t * 7.5);
+  const cheekY = useTransform(turnY, (t) => t * 4.5);
+  const cheekLS = useTransform(turnX, (t) => 1 - Math.max(0, -t) * 0.55);
+  const cheekRS = useTransform(turnX, (t) => 1 - Math.max(0, t) * 0.55);
+  const antX = useTransform(turnX, (t) => t * 3.8);
+  const antY = useTransform(turnY, (t) => -t * 2.4); // the crown tips back as it looks up
+  const antR = useTransform(turnX, (t) => t * 13);
+  const shineX = useTransform(turnX, (t) => t * -3); // the light stays; the sphere turns under it
 
   const mood: MascotMood = reduce
     ? "idle"
@@ -532,9 +593,9 @@ export const Mascot = () => {
           (hover ? (shy ? "shy" : "happy") : listening ? "listen" : idleLevel === 2 ? "sleep" : idleLevel === 1 ? "drowsy" : "idle"));
   const face = FACES[mood];
   const arms: Arms = armsOverride ?? (perch && talking ? "present" : face.arms);
-  const mouth: Mouth =
-    talking && mood !== "sleep" && face.mouth !== "laugh" ? (talkOpen ? "talk" : "smile") : face.mouth;
-  const eyesFollow = ["open", "wide", "heart", "up", "uneven", "half"].includes(face.eyes);
+  const headFree = face.eyes !== "closed" && face.eyes !== "spiral";
+  useEffect(() => turnGain.set(headFree ? 1 : 0), [headFree, turnGain]);
+  const mouth: Mouth = talking && mood !== "sleep" && face.mouth !== "laugh" ? "talk" : face.mouth;
 
   /* ── helpers ── */
 
@@ -562,7 +623,7 @@ export const Mascot = () => {
       setSay(null);
       setTalking(false);
       settleRef.current();
-    }, 420 + text.length * TYPE_MS + hold);
+    }, 420 + Array.from(text).length * TYPE_MS + hold);
   };
 
   const hush = () => {
@@ -612,24 +673,44 @@ export const Mascot = () => {
     };
   };
 
-  /** Put the mascot where it belongs right now: above its perch, at home, or peeking when tucked. */
+  /** Put the mascot where it belongs right now: above/beside its perch, beside the hero portrait, at home, or peeking when tucked. */
   const place = (jump = false) => {
     const s = sizeNow();
-    let { x, y } = homeSpot();
+    const home = homeSpot();
+    const modal = isModalOpen();
+    let { x, y } = home;
+    let rightAligned = home.x + s / 2 > window.innerWidth * 0.55;
     if (tuckedRef.current) {
       x = isDesktop() ? 20 : 8;
       y = window.innerHeight - s * 0.42;
-    } else if (perchRef.current) {
+      rightAligned = false;
+    } else if (perchRef.current && !modal) {
       const r = perchRef.current.getBoundingClientRect();
-      x = r.left - 6;
-      y = r.top - s - 10;
+      if (r.top < PERCH_MIN_TOP && isDesktop()) {
+        const textRight = perchRef.current.lastElementChild?.getBoundingClientRect().right ?? r.left + 220;
+        x = Math.min(textRight + 16, window.innerWidth - s - 280);
+        y = Math.max(12, r.top - s * 0.42);
+      } else {
+        x = r.left - 6;
+        y = r.top - s - 8;
+      }
+      rightAligned = false;
+    } else if (!modal && window.scrollY <= window.innerHeight * 0.45) {
+      const portrait = document.querySelector<HTMLElement>("[data-mascot-portrait]");
+      if (portrait) {
+        const pr = portrait.getBoundingClientRect();
+        x = isDesktop() ? Math.max(20, pr.left - s - 22) : 10;
+        y = clamp(pr.top + pr.height * 0.45, NAV_CLEARANCE + 12, window.innerHeight - s - 76);
+        rightAligned = false;
+      }
     }
+    setAlignRight(rightAligned);
     if (jump) {
       posX.jump(x);
       posY.jump(y);
     } else {
-      posX.set(x);
-      posY.set(y);
+      if (Math.abs(posX.get() - x) > 0.25) posX.set(x);
+      if (Math.abs(posY.get() - y) > 0.25) posY.set(y);
     }
   };
 
@@ -643,7 +724,7 @@ export const Mascot = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // while perched, follow the label every frame: labels slide in with their own entrance animation
+  // while perched, follow the label if its entrance/scroll shifts it, without spamming unchanged sets
   useEffect(() => {
     place();
     if (!perch) {
@@ -651,32 +732,69 @@ export const Mascot = () => {
       return;
     }
     let raf = 0;
+    let lastL = -9999;
+    let lastT = -9999;
+    let idleFrames = 0;
     const follow = () => {
-      place();
-      raf = requestAnimationFrame(follow);
+      const el = perchRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      if (Math.abs(r.left - lastL) > 0.25 || Math.abs(r.top - lastT) > 0.25) {
+        lastL = r.left;
+        lastT = r.top;
+        idleFrames = 0;
+        place();
+      } else {
+        idleFrames += 1;
+      }
+      if (idleFrames < 30) {
+        raf = requestAnimationFrame(follow);
+      } else {
+        raf = 0;
+      }
+    };
+    const bump = () => {
+      idleFrames = 0;
+      if (!raf) raf = requestAnimationFrame(follow);
     };
     raf = requestAnimationFrame(follow);
-    return () => cancelAnimationFrame(raf);
+    window.addEventListener("scroll", bump, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", bump);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [perch, tucked]);
 
   useEffect(() => {
-    const onScroll = () => setShown(window.scrollY > window.innerHeight * 0.6);
-    onScroll();
+    let wasInHero = window.scrollY <= window.innerHeight * 0.45;
+    const onScroll = () => {
+      const inHero = window.scrollY <= window.innerHeight * 0.45;
+      if (inHero !== wasInHero || inHero) {
+        wasInHero = inHero;
+        if (!perchRef.current && !drag.current?.moved) place();
+      }
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // it pops up asleep, stretches awake, and says hello for the time of day
+  // wakes up right after mounting: near the hero portrait at top, or greeting by time of day if loaded scrolled down
   useEffect(() => {
     if (reduce || !shown || woke.current) return;
     const t = setTimeout(() => {
       wakeUp();
-      if (tuckedRef.current) return;
+      if (tuckedRef.current || perchRef.current || isModalOpen()) return;
       hop(10);
       wave();
-      speak(TALK.hello(), "greet", 1800);
-    }, 900);
+      if (window.scrollY <= window.innerHeight * 0.45) {
+        react("shy", 4200);
+        speak("This is me! 🫣😍", "mood", 3200);
+      } else {
+        speak(TALK.hello(), "greet", 1400);
+      }
+    }, 180);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reduce, shown]);
@@ -708,12 +826,6 @@ export const Mascot = () => {
     return () => clearTimeout(t);
   }, [reduce]);
 
-  useEffect(() => {
-    if (!talking) return setTalkOpen(false);
-    const id = setInterval(() => setTalkOpen((o) => !o), 115);
-    return () => clearInterval(id);
-  }, [talking]);
-
   // hovering it for a while makes it shy
   useEffect(() => {
     if (!hover) return setShy(false);
@@ -728,7 +840,18 @@ export const Mascot = () => {
     const onReact = (e: Event) => {
       const { mood: m, ms, line } = (e as CustomEvent<MascotReaction>).detail;
       wakeUp();
-      react(m === "idle" ? null : m, ms, line);
+      setPerch(null);
+      if (m === "idle") {
+        react(null, 0);
+        hush();
+        requestAnimationFrame(() => place());
+        setTimeout(() => place(), 340);
+        return;
+      }
+      react(m, ms, line);
+      const customOrMoodLine = line ?? MOOD_LINES[m];
+      if (customOrMoodLine) speak(customOrMoodLine, "mood", Math.max(1800, ms - 600));
+      requestAnimationFrame(() => place());
       if (m === "celebrate") {
         hop(22);
         spawn("confetti", 14);
@@ -744,12 +867,14 @@ export const Mascot = () => {
 
   // moods with something to say think it out loud (Hire Me, resume, form results)
   useEffect(() => {
-    if (reduce) return;
-    const line = (event === mood && eventLine.current) || MOOD_LINES[mood];
-    if (line) speak(line, "mood", 2200);
+    if (reduce || !shown) return;
+    if (event !== mood) {
+      const line = MOOD_LINES[mood];
+      if (line) speak(line, "mood", 2200);
+    }
     if (mood === "love") spawn("heart", 2);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mood, reduce]);
+  }, [mood, reduce, shown]);
 
   /* ── section labels: glide over, say one line, head home ── */
 
@@ -770,26 +895,38 @@ export const Mascot = () => {
       const el = perchRef.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      if (r.top - sizeNow() - 10 < NAV_CLEARANCE || r.top > window.innerHeight * 0.9) goHome();
+      const minTop = isDesktop() ? PERCH_STICKY_TOP : PERCH_LEAVE_TOP;
+      if (r.top < minTop || r.top > window.innerHeight * 0.94) goHome();
     };
 
     const settle = () => {
-      if (perchRef.current || tuckedRef.current || window.scrollY < window.innerHeight * 0.6) return;
-      if (sayRef.current?.from === "greet") return; // let it finish saying hello first
+      if (perchRef.current || tuckedRef.current || isModalOpen() || window.scrollY < window.innerHeight * 0.45) return;
+      if (sayRef.current?.from === "greet") {
+        // retry shortly so a section visible right after greeting doesn't get skipped
+        clearTimeout(settleT);
+        settleT = setTimeout(settle, 400);
+        return;
+      }
       const vh = window.innerHeight;
+      const minTop = isDesktop() ? PERCH_STICKY_TOP : PERCH_MIN_TOP;
       const hit = Array.from(document.querySelectorAll<HTMLElement>("[data-mascot-anchor]")).find((el) => {
         const key = el.dataset.mascotAnchor!;
         const r = el.getBoundingClientRect();
-        return r.width > 0 && !greeted.has(key) && r.top > vh * 0.22 && r.top < vh * 0.62 && SECTION_LINES[key];
+        return r.width > 0 && !greeted.has(key) && r.top >= minTop && r.top <= vh * 0.85 && SECTION_LINES[key];
       });
       if (!hit) return;
       const key = hit.dataset.mascotAnchor!;
       greeted.add(key);
       wakeUp();
       setPerch(hit);
-      setTimeout(() => perchRef.current === hit && speak(SECTION_LINES[key], "section", 3200), 650);
+      gazeAt(2, 2.6, 260); // lands looking down at the heading it is about to introduce…
+      setTimeout(() => {
+        if (perchRef.current !== hit) return;
+        gazeAt(2.6, -0.4, 2600); // …then turns 3/4 toward the cloud and the reader
+        speak(SECTION_LINES[key], "section", 3600);
+      }, 260);
       clearTimeout(leaveT);
-      leaveT = setTimeout(goHome, 650 + SECTION_LINES[key].length * TYPE_MS + 3600);
+      leaveT = setTimeout(goHome, 260 + SECTION_LINES[key].length * TYPE_MS + 4000);
     };
     settleRef.current = settle;
 
@@ -797,7 +934,7 @@ export const Mascot = () => {
       if (!raf) raf = requestAnimationFrame(check);
       // only perch once scrolling pauses, so fast scrolling never sends it flying around
       clearTimeout(settleT);
-      settleT = setTimeout(settle, 380);
+      settleT = setTimeout(settle, 180);
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -831,15 +968,24 @@ export const Mascot = () => {
       lookY.set(y);
     };
 
+    let lastSchedule = 0;
+
     const activity = () => {
-      if (woke.current) setIdleLevel(0);
+      if (woke.current && idleLevelRef.current !== 0) setIdleLevel(0);
+      const now = performance.now();
+      if (idleLevelRef.current === 0 && now - lastSchedule < 1000 && idleTs.length > 0) return;
+      lastSchedule = now;
       idleTs.forEach(clearTimeout);
       idleTs = [
         // a curious glance around the room…
         setTimeout(() => {
-          lookAt(-3.4, 0.6, 700);
-          setTimeout(() => lookAt(3.4, -0.6, 700), 750);
-          setTimeout(() => lookAt(0, 0, 300), 1500);
+          // 3/4 left, 3/4 right, a peek up at the page, then back to you
+          lookAt(-3.4, 0.4, 800);
+          idleTs.push(
+            setTimeout(() => lookAt(3.4, 0.4, 800), 850),
+            setTimeout(() => lookAt(0.8, -2.6, 700), 1700),
+            setTimeout(() => lookAt(0, 0, 300), 2450),
+          );
         }, LOOK_AROUND_MS),
         // …a yawn…
         setTimeout(() => woke.current && setIdleLevel(1), DROWSY_AFTER_MS),
@@ -848,6 +994,7 @@ export const Mascot = () => {
       ];
     };
 
+    let lastPortraitHover = 0;
     const check = () => {
       raf = 0;
       if (px < 0) return;
@@ -860,8 +1007,10 @@ export const Mascot = () => {
         lookX.set((dx / d) * 3.6 * pull);
         lookY.set((dy / d) * 2.8 * pull);
       }
+      const modal = isModalOpen();
       let best: { mood: MascotMood; d: number } | null = null;
       document.querySelectorAll<HTMLElement>("[data-mascot]").forEach((el) => {
+        if (modal && !el.closest('[role="dialog"][aria-modal="true"]')) return;
         const r = el.getBoundingClientRect();
         if (!r.width || !r.height) return; // hidden at this breakpoint
         const reach = el.dataset.mascotReach ? Number(el.dataset.mascotReach) : NEAR_PX;
@@ -870,6 +1019,20 @@ export const Mascot = () => {
         const d = Math.hypot(ddx, ddy);
         if (d <= reach && (!best || d < best.d)) best = { mood: el.dataset.mascot as MascotMood, d };
       });
+      if (!best && !modal && window.scrollY <= window.innerHeight * 0.45) {
+        const portrait = document.querySelector<HTMLElement>("[data-mascot-portrait]");
+        if (portrait) {
+          const pr = portrait.getBoundingClientRect();
+          if (px >= pr.left - 24 && px <= pr.right + 24 && py >= pr.top && py <= pr.bottom) {
+            const now = performance.now();
+            if (now - lastPortraitHover > 5500) {
+              lastPortraitHover = now;
+              react("love", 3000);
+              speak("This is me! 🫣😍", "mood", 2400);
+            }
+          }
+        }
+      }
       setNear(best ? (best as { mood: MascotMood }).mood : null);
     };
     const schedule = () => {
@@ -1097,7 +1260,11 @@ export const Mascot = () => {
 
   const onPointerDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (reduce || tuckedRef.current) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      /* the pointer is already gone: dragging just won't capture */
+    }
     drag.current = {
       id: e.pointerId,
       sx: e.clientX,
@@ -1130,6 +1297,7 @@ export const Mascot = () => {
     // dropped: this is home now (for this visit)
     homeRef.current = { x: posX.get(), y: posY.get() };
     sessionStorage.setItem(HOME_KEY, JSON.stringify(homeRef.current));
+    setAlignRight(homeRef.current.x + sizeNow() / 2 > window.innerWidth * 0.55);
     setHeld(false);
     react("wow", 700);
     hop(8);
@@ -1142,7 +1310,7 @@ export const Mascot = () => {
   /* ── drawing ── */
 
   return (
-    <motion.div style={{ x: posX, y: posY }} className="pointer-events-none fixed left-0 top-0 z-[60] h-[52px] w-[52px] md:h-[72px] md:w-[72px]">
+    <motion.div style={{ x: posX, y: posY }} className="pointer-events-none fixed left-0 top-0 z-[220] h-[52px] w-[52px] md:h-[72px] md:w-[72px]">
       <motion.div
         ref={boxRef}
         initial={false}
@@ -1204,16 +1372,18 @@ export const Mascot = () => {
                     <circle cx={60} cy={70} r={50} fill="url(#byte-glow)" />
 
                     {/* antenna — the "AI" signal: green while it talks or thinks, rose when smitten */}
-                    <path d="M60 37 C60 29 64 25 66 21" fill="none" stroke="#0b6d86" strokeWidth={3} strokeLinecap="round" />
-                    <motion.circle
-                      cx={66}
-                      cy={18.5}
-                      r={4.2}
-                      fill={mood === "think" || talking ? "#10b981" : mood === "love" ? ROSE : "#67e8f9"}
-                      style={fillBox}
-                      animate={mood === "think" || talking ? { scale: [1, 1.4, 1] } : { scale: 1 }}
-                      transition={{ duration: 0.8, repeat: mood === "think" || talking ? Infinity : 0 }}
-                    />
+                    <motion.g style={{ x: antX, y: antY, rotate: antR, transformOrigin: "60px 37px" }}>
+                      <path d="M60 37 C60 29 64 25 66 21" fill="none" stroke="#0b6d86" strokeWidth={3} strokeLinecap="round" />
+                      <motion.circle
+                        cx={66}
+                        cy={18.5}
+                        r={4.2}
+                        fill={mood === "think" || talking ? "#10b981" : mood === "love" ? ROSE : "#67e8f9"}
+                        style={fillBox}
+                        animate={mood === "think" || talking ? { scale: [1, 1.4, 1] } : { scale: 1 }}
+                        transition={{ duration: 0.8, repeat: mood === "think" || talking ? Infinity : 0 }}
+                      />
+                    </motion.g>
 
                     {/* body: a soft bean, lit from the top left */}
                     <path
@@ -1222,17 +1392,31 @@ export const Mascot = () => {
                       stroke="rgba(255,255,255,0.4)"
                       strokeWidth={1}
                     />
-                    <ellipse cx={43} cy={50} rx={10} ry={5.5} fill="#fff" opacity={0.5} transform="rotate(-26 43 50)" />
+                    <motion.g style={{ x: shineX }}>
+                      <ellipse cx={43} cy={50} rx={10} ry={5.5} fill="#fff" opacity={0.5} transform="rotate(-26 43 50)" />
+                    </motion.g>
                     <ellipse cx={60} cy={101} rx={22} ry={3.4} fill="#04323f" opacity={0.18} />
 
                     {/* cheeks */}
-                    <motion.g animate={{ opacity: face.blush * 0.65 }} transition={{ duration: 0.3 }}>
-                      <ellipse cx={37} cy={80} rx={6.2} ry={3.3} fill={ROSE} />
-                      <ellipse cx={83} cy={80} rx={6.2} ry={3.3} fill={ROSE} />
+                    <motion.g
+                      animate={{ opacity: face.blush * 0.65 }}
+                      transition={{ duration: 0.3 }}
+                      style={{ x: cheekX, y: cheekY }}
+                    >
+                      <motion.ellipse cx={37} cy={80} rx={6.2} ry={3.3} fill={ROSE} style={{ transformOrigin: "37px 80px", scaleX: cheekLS }} />
+                      <motion.ellipse cx={83} cy={80} rx={6.2} ry={3.3} fill={ROSE} style={{ transformOrigin: "83px 80px", scaleX: cheekRS }} />
                     </motion.g>
 
-                    {/* the face turns with the gaze, which reads as a head turning */}
-                    <motion.g style={eyesFollow ? { x: lookX, y: lookY } : { x: 0, y: 0 }}>
+                    {/* the face turns with the gaze: slides toward the look, foreshortens near the rim */}
+                    <motion.g
+                      style={{
+                        x: faceX,
+                        y: faceY,
+                        scaleX: faceSX,
+                        scaleY: faceSY,
+                        transformOrigin: "60px 72px",
+                      }}
+                    >
                       <BrowsPart brows={face.brows} />
                       <EyesPart eyes={face.eyes} blink={blink} />
                       <MouthPart mouth={mouth} />
@@ -1266,7 +1450,7 @@ export const Mascot = () => {
 
       <AnimatePresence>
         {shown && say && !reduce && !tucked && (
-          <ThoughtCloud key={say.id} text={say.text} side={perch ? "right" : "up"} onTyped={() => setTalking(false)} />
+          <ThoughtCloud key={say.id} text={say.text} side={perch ? "right" : "up"} alignRight={alignRight} onTyped={() => setTalking(false)} />
         )}
       </AnimatePresence>
     </motion.div>
