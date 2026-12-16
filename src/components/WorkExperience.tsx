@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, ArrowUpRight, Briefcase, TrendingUp } from "lucide-react";
 import { GROWTH_STAGES, WORK_PROJECTS, type WorkProject } from "../data";
 import { ProjectVisual } from "./ProjectVisual";
-import { mascotReact } from "../lib/mascot";
+import { mascotReact, WORK_PROJECT_LINES } from "../lib/mascot";
 
 const HRUDAI_URL = "https://hrud.ai/";
 
@@ -37,7 +37,7 @@ const ProjectCard = ({ p, index }: { p: WorkProject; index: number }) => {
         data-mascot-reach="0"
         onClick={(e) => {
           if ((e.target as Element | null)?.closest("a")) return;
-          mascotReact("wow", 3600, `${p.title} — one of my key builds at Hrud.ai! ⚡`);
+          mascotReact("wow", 4200, WORK_PROJECT_LINES[p.id] ?? `${p.title} — one of my key builds at Hrud.ai! ⚡`);
         }}
         className="group relative h-full cursor-pointer overflow-hidden rounded-3xl border border-white/15 bg-[#0b1017]/90 transition-all duration-500 hover:-translate-y-1.5 hover:border-[rgba(var(--rgb),0.6)]"
         style={{ "--rgb": rgb } as React.CSSProperties}

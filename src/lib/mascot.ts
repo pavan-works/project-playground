@@ -57,6 +57,25 @@ export const MOOD_LINES: Partial<Record<MascotMood, string>> = {
   confused: "Hmm, one thing needs a quick fix.",
 };
 
+/** Bespoke captions when selecting a Hrud.ai project card in Work Experience. */
+export const WORK_PROJECT_LINES: Record<string, string> = {
+  "w-devtools": "I built this to cut per-seat costs & manage 100+ repos in one place! 💸",
+  "w-galaxy": "My SaaS that streams daily jobs, tracks demand & runs 194 CI tests! 🌍",
+  "w-chatbot": "I built a grounded voice & text bot and pre-rendered 26 pages for SEO! 🎙️",
+  "w-career": "My counselling bot that maps your profile to an IT path — with rate limits! 🧭",
+  "w-ntrview": "Upload an interviewer PDF & practice live with audio + AI feedback! 🎤",
+  "w-pulse": "I helped shape v2 from the ground up — new mockups & Supabase schema! ✨",
+  "w-xen": "A live client delivery I shipped from email brief to approval in 2 days! ⚡",
+};
+
+/** Bespoke captions when opening a Selected Works project or research paper modal. */
+export const PORTFOLIO_PROJECT_LINES: Record<string, string> = {
+  p1: "Chat offline with your docs — I benchmarked FAISS vs Chroma for speed! 📚",
+  p2: "My multi-agent pipeline that hunts, normalizes & ranks jobs for you! 🤖",
+  r1: "My Indic translation paper — +5–10 BLEU over mBART for Telugu & Tamil! 🧠",
+  r2: "My multimodal lip-sync research — fusing wav2vec2.0 speech with vision! 🎬",
+};
+
 /** Small talk for the visitor's own actions. */
 export const TALK = {
   taps: [

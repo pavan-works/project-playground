@@ -32,14 +32,13 @@ const INK = "#062a33"; // deep teal-black: softer than pure black against the cy
 const ROSE = "#fb7185";
 const CLOUD = "#e9fbff";
 const TYPE_MS = 22;
-const NEAR_PX = 80;
+const NEAR_PX = 28;
 const LOOK_AROUND_MS = 9_000;
 const DROWSY_AFTER_MS = 20_000;
 const SLEEP_AFTER_MS = 30_000;
 const NAV_CLEARANCE = 84; // never drop home spot under the floating nav
-const PERCH_MIN_TOP = 115; // above-label perch needs room above the section label
-const PERCH_LEAVE_TOP = 100;
-const PERCH_STICKY_TOP = 16; // sticky labels (e.g. My Process) sit near top-6: perch beside them instead of above
+const PERCH_MIN_TOP = 92; // above-label perch needs room above the section label (52px mascot + gap)
+const PERCH_LEAVE_TOP = 84;
 const HOME_KEY = "byte-home";
 const TUCK_KEY = "byte-tucked";
 
@@ -437,26 +436,29 @@ const ThoughtCloud = ({
   const typing = n < chars.length;
   const place =
     side === "right"
-      ? "left-[calc(100%+14px)] top-[-4px] origin-left"
+      ? "left-[calc(100%+12px)] top-[-4px] origin-left"
       : alignRight
-        ? "bottom-[calc(100%+18px)] right-[28%] origin-bottom-right"
-        : "bottom-[calc(100%+18px)] left-[28%] origin-bottom-left";
+        ? "bottom-[calc(100%+14px)] right-0 origin-bottom-right"
+        : "bottom-[calc(100%+14px)] left-0 origin-bottom-left";
 
   return (
     <motion.div
       aria-hidden="true"
-      initial={{ opacity: 0, scale: 0.8, y: 6 }}
+      initial={{ opacity: 0, scale: 0.85, y: 6 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.85, y: 4, transition: { duration: 0.16 } }}
+      exit={{ opacity: 0, scale: 0.9, y: 4, transition: { duration: 0.14 } }}
       transition={{ type: "spring", stiffness: 360, damping: 24 }}
-      className={`pointer-events-none absolute ${place} w-max max-w-[min(250px,calc(100vw-96px))] md:max-w-[280px]`}
+      className={`pointer-events-none absolute ${place} w-max max-w-[min(220px,calc(100vw-84px))] md:max-w-[236px]`}
     >
-      <div className="relative rounded-[20px] px-4 py-2.5 shadow-[0_14px_34px_-12px_rgba(34,211,238,0.6)]" style={{ background: CLOUD }}>
+      <div
+        className="relative rounded-[18px] px-3.5 py-2 shadow-[0_12px_28px_-12px_rgba(34,211,238,0.5)] backdrop-blur-sm"
+        style={{ background: "rgba(233, 251, 255, 0.94)" }}
+      >
         {/* the bumps that make it a cloud rather than a box */}
-        <span className="absolute -top-2 left-3 h-5 w-5 rounded-full" style={{ background: CLOUD }} />
-        <span className="absolute -top-3.5 left-7 h-8 w-8 rounded-full" style={{ background: CLOUD }} />
-        <span className="absolute -top-2 left-14 h-5 w-5 rounded-full" style={{ background: CLOUD }} />
-        <p className="relative grid font-sans text-[13px] font-medium leading-snug text-[#062a33]">
+        <span className="absolute -top-2 left-3 h-4 w-4 rounded-full" style={{ background: CLOUD }} />
+        <span className="absolute -top-3 left-6 h-7 w-7 rounded-full" style={{ background: CLOUD }} />
+        <span className="absolute -top-2 left-12 h-4 w-4 rounded-full" style={{ background: CLOUD }} />
+        <p className="relative grid font-sans text-[12.5px] font-medium leading-snug text-[#062a33]">
           <span className="invisible col-start-1 row-start-1">{text}</span>
           <span className="col-start-1 row-start-1">
             {chars.slice(0, n).join("")}
@@ -488,7 +490,7 @@ const ThoughtCloud = ({
 /* ───────────────────────── the mascot ───────────────────────── */
 
 const isDesktop = () => window.innerWidth >= 768;
-const sizeNow = () => (isDesktop() ? 72 : 52);
+const sizeNow = () => (isDesktop() ? 52 : 44);
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const isModalOpen = () => !!document.querySelector('[role="dialog"][aria-modal="true"]');
 const readJSON = <T,>(k: string): T | null => {
@@ -665,7 +667,7 @@ export const Mascot = () => {
 
   const homeSpot = () => {
     const s = sizeNow();
-    const def = { x: isDesktop() ? 20 : 8, y: window.innerHeight - s - (isDesktop() ? 20 : 12) };
+    const def = { x: isDesktop() ? 6 : 6, y: window.innerHeight - s - (isDesktop() ? 14 : 10) };
     const h = homeRef.current ?? def;
     return {
       x: clamp(h.x, 4, window.innerWidth - s - 4),
@@ -673,7 +675,7 @@ export const Mascot = () => {
     };
   };
 
-  /** Put the mascot where it belongs right now: above/beside its perch, beside the hero portrait, at home, or peeking when tucked. */
+  /** Put the mascot where it belongs right now: above its perch, beside the hero portrait, at home, or peeking when tucked. */
   const place = (jump = false) => {
     const s = sizeNow();
     const home = homeSpot();
@@ -681,19 +683,13 @@ export const Mascot = () => {
     let { x, y } = home;
     let rightAligned = home.x + s / 2 > window.innerWidth * 0.55;
     if (tuckedRef.current) {
-      x = isDesktop() ? 20 : 8;
+      x = 6;
       y = window.innerHeight - s * 0.42;
       rightAligned = false;
     } else if (perchRef.current && !modal) {
       const r = perchRef.current.getBoundingClientRect();
-      if (r.top < PERCH_MIN_TOP && isDesktop()) {
-        const textRight = perchRef.current.lastElementChild?.getBoundingClientRect().right ?? r.left + 220;
-        x = Math.min(textRight + 16, window.innerWidth - s - 280);
-        y = Math.max(12, r.top - s * 0.42);
-      } else {
-        x = r.left - 6;
-        y = r.top - s - 8;
-      }
+      x = r.left - 4;
+      y = r.top - s - 6;
       rightAligned = false;
     } else if (!modal && window.scrollY <= window.innerHeight * 0.45) {
       const portrait = document.querySelector<HTMLElement>("[data-mascot-portrait]");
@@ -850,7 +846,7 @@ export const Mascot = () => {
       }
       react(m, ms, line);
       const customOrMoodLine = line ?? MOOD_LINES[m];
-      if (customOrMoodLine) speak(customOrMoodLine, "mood", Math.max(1800, ms - 600));
+      if (customOrMoodLine) speak(customOrMoodLine, "mood", Math.min(2600, Math.max(1600, ms - 900)));
       requestAnimationFrame(() => place());
       if (m === "celebrate") {
         hop(22);
@@ -895,8 +891,7 @@ export const Mascot = () => {
       const el = perchRef.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      const minTop = isDesktop() ? PERCH_STICKY_TOP : PERCH_LEAVE_TOP;
-      if (r.top < minTop || r.top > window.innerHeight * 0.94) goHome();
+      if (r.top < PERCH_LEAVE_TOP || r.top > window.innerHeight * 0.92) goHome();
     };
 
     const settle = () => {
@@ -908,11 +903,10 @@ export const Mascot = () => {
         return;
       }
       const vh = window.innerHeight;
-      const minTop = isDesktop() ? PERCH_STICKY_TOP : PERCH_MIN_TOP;
       const hit = Array.from(document.querySelectorAll<HTMLElement>("[data-mascot-anchor]")).find((el) => {
         const key = el.dataset.mascotAnchor!;
         const r = el.getBoundingClientRect();
-        return r.width > 0 && !greeted.has(key) && r.top >= minTop && r.top <= vh * 0.85 && SECTION_LINES[key];
+        return r.width > 0 && !greeted.has(key) && r.top >= PERCH_MIN_TOP && r.top <= vh * 0.82 && SECTION_LINES[key];
       });
       if (!hit) return;
       const key = hit.dataset.mascotAnchor!;
@@ -923,10 +917,10 @@ export const Mascot = () => {
       setTimeout(() => {
         if (perchRef.current !== hit) return;
         gazeAt(2.6, -0.4, 2600); // …then turns 3/4 toward the cloud and the reader
-        speak(SECTION_LINES[key], "section", 3600);
+        speak(SECTION_LINES[key], "section", 2600);
       }, 260);
       clearTimeout(leaveT);
-      leaveT = setTimeout(goHome, 260 + SECTION_LINES[key].length * TYPE_MS + 4000);
+      leaveT = setTimeout(goHome, 260 + Array.from(SECTION_LINES[key]).length * TYPE_MS + 3000);
     };
     settleRef.current = settle;
 
@@ -1064,6 +1058,8 @@ export const Mascot = () => {
       const speed = Math.abs(dy) / Math.max(1, now - lastT);
       lastY = window.scrollY;
       lastT = now;
+      // dismiss temporary mood/chat bubbles when scrolling to read further
+      if (Math.abs(dy) > 30 && sayRef.current && sayRef.current.from !== "section") hush();
       // eyes glance the way the page moves
       if (Math.abs(dy) > 1 && now > lookHold.current) lookAt(lookX.get() * 0.4, dy > 0 ? 2.6 : -2.6, 380);
       // flung down the page: a little dizzy
@@ -1309,12 +1305,14 @@ export const Mascot = () => {
 
   /* ── drawing ── */
 
+  const restingQuietly = !perch && !say && !hover && !held && !event && !near;
+
   return (
-    <motion.div style={{ x: posX, y: posY }} className="pointer-events-none fixed left-0 top-0 z-[220] h-[52px] w-[52px] md:h-[72px] md:w-[72px]">
+    <motion.div style={{ x: posX, y: posY }} className="pointer-events-none fixed left-0 top-0 z-[220] h-[44px] w-[44px] md:h-[52px] md:w-[52px]">
       <motion.div
         ref={boxRef}
         initial={false}
-        animate={shown ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 28, scale: 0.7 }}
+        animate={shown ? { opacity: restingQuietly ? 0.78 : 1, y: 0, scale: 1 } : { opacity: 0, y: 28, scale: 0.7 }}
         transition={{ type: "spring", stiffness: 220, damping: 18 }}
         className="group relative h-full w-full"
         style={{ pointerEvents: shown ? "auto" : "none", rotate: tilt }}

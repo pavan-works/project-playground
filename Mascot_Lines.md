@@ -69,9 +69,17 @@ Triggered by proximity/tap (`data-mascot="..."`) or `mascotReact(...)` events fr
 | `wow` | Switching to **Projects at Hrud.ai** tab (`WorkExperience.tsx`) | `` `Here are the ${WORK_PROJECTS.length} production systems I built at Hrud.ai! ⚡` `` |
 | `curious` | Switching to **Role & Growth at Hrud.ai** tab (`WorkExperience.tsx`) | `"My growth at Hrud.ai — from AI Intern to AI Engineer."` |
 | `happy` | Clicking a stage in **My growth at Hrud.ai** (`WorkExperience.tsx`) | `` `${g.label} at Hrud.ai — ${g.summary}` `` |
-| `wow` | Selecting a specific project card in **Projects at Hrud.ai** (`WorkExperience.tsx`) | `` `${p.title} — one of my key builds at Hrud.ai! ⚡` `` |
-| `wow` | Opening an **Engineering Project** detail modal (`App.tsx`) | `` `Here's ${p.title} — let's dive into how I built it! 🚀` `` |
-| `think` | Opening a **Research Paper** detail modal (`App.tsx`) | `` `Reading ${p.title} — my research paper & results! 🧠` `` |
+| `wow` | Selecting **DevTools Control Center** (`w-devtools`) in **Projects at Hrud.ai** | `"I built this to cut per-seat costs & manage 100+ repos in one place! 💸"` |
+| `wow` | Selecting **Job Galaxy SaaS & Admin Console** (`w-galaxy`) in **Projects at Hrud.ai** | `"My SaaS that streams daily jobs, tracks demand! 🌍"` |
+| `wow` | Selecting **NCPL Website — AI Chatbot** (`w-chatbot`) in **Projects at Hrud.ai** | `"I built a grounded voice & text bot and pre-rendered 26 pages for SEO! 🎙️"` |
+| `wow` | Selecting **Career Advisor Bot** (`w-career`) in **Projects at Hrud.ai** | `"My counselling bot that maps your profile to an IT path — with rate limits! 🧭"` |
+| `wow` | Selecting **NTRview Log** (`w-ntrview`) in **Projects at Hrud.ai** | `"Upload an interviewer PDF & practice live with audio + AI feedback! 🎤"` |
+| `wow` | Selecting **Pulse Celebrations v2** (`w-pulse`) in **Projects at Hrud.ai** | `"I helped shape v2 from the ground up — new mockups & Supabase schema! ✨"` |
+| `wow` | Selecting **Xencomedical — Client Project** (`w-xen`) in **Projects at Hrud.ai** | `"A live client delivery I shipped from email brief to approval in 2 days! ⚡"` |
+| `wow` | Opening **Ollama LLM Document Assistant** (`p1`) modal | `"Chat offline with your docs — I benchmarked FAISS vs Chroma for speed! 📚"` |
+| `wow` | Opening **AI Job Intelligence Agent** (`p2`) modal | `"My multi-agent pipeline that hunts, normalizes & ranks jobs for you! 🤖"` |
+| `think` | Opening **LaMaTEPP** (`r1`) research modal | `"My Indic translation paper — +5–10 BLEU over mBART for Telugu & Tamil! 🧠"` |
+| `think` | Opening **SyncVerse** (`r2`) research modal | `"My multimodal lip-sync research — fusing wav2vec2.0 speech with vision! 🎬"` |
 | `celebrate` | Contact form submitted successfully (`ContactForm.tsx`) — with first name filled | `` `Thanks, ${firstName}! I'll reply soon.` `` |
 | `celebrate` | Contact form submitted successfully — fallback if first name is empty (`MOOD_LINES.celebrate`) | `"Sent! I'll reply soon."` |
 | `confused` | Contact form validation fails or server returns an error (`ContactForm.tsx`) | `"Hmm, one thing needs a quick fix."` |

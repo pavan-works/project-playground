@@ -48,7 +48,7 @@ import { ResumeButton, ResumeModal } from "./components/ResumeModal";
 import { SoftSkills, Achievements } from "./components/SoftSkillsAchievements";
 import logoGmail from "./assets/logos/gmail.svg";
 import { track } from "./lib/analytics";
-import { mascotReact } from "./lib/mascot";
+import { mascotReact, PORTFOLIO_PROJECT_LINES } from "./lib/mascot";
 
 const Hero = () => {
   return (
@@ -905,7 +905,7 @@ const Works = () => {
   const setOpenProject = (p: Project | null) => {
     if (p) {
       track("case_study_open", { project: p.title });
-      mascotReact("wow", 4200, `Here's ${p.title} — let's dive into how I built it! 🚀`);
+      mascotReact("wow", 4400, PORTFOLIO_PROJECT_LINES[p.id] ?? `Here's ${p.title} — let's dive into how I built it! 🚀`);
     } else if (openProject) {
       mascotReact("idle", 0);
     }
@@ -914,7 +914,7 @@ const Works = () => {
   const setOpenPaper = (p: Project | null) => {
     if (p) {
       track("case_study_open", { project: p.title });
-      mascotReact("think", 4200, `Reading ${p.title} — my research paper & results! 🧠`);
+      mascotReact("think", 4400, PORTFOLIO_PROJECT_LINES[p.id] ?? `Reading ${p.title} — my research paper & results! 🧠`);
     } else if (openPaper) {
       mascotReact("idle", 0);
     }
