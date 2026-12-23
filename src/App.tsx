@@ -972,12 +972,12 @@ const STR = "text-[var(--emerald)]";
 const CMT = "text-[var(--rv-muted)]/90";
 const PROFILE_CODE: CodeToken[][] = [
   [["class", KW], [" "], ["SoligePullaiah", NAME], [":"]],
-  [["    role = "], ['"AI Engineer @ Hrud.ai"', STR]],
+  [["    role = "], ['"AI Engineer (Team Lead) @ Hrud.ai"', STR]],
   [["    based_in = "], ['"Hyderabad, India"', STR]],
   [["    focus = ["], ['"RAG"', STR], [", "], ['"LLM agents"', STR], [", "], ['"NLP"', STR], [", "], ['"multimodal DL"', STR], ["]"]],
   [["    research = ["], ['"LaMaTEPP: Indic machine translation"', STR], [","]],
   [["                "], ['"SyncVerse: speech-driven lip-sync"', STR], ["]"]],
-  [["    stack = ["], ['"Python"', STR], [", "], ['"PyTorch"', STR], [", "], ['"Hugging Face"', STR], [", "], ['"FastAPI"', STR], [", "], ['"Supabase"', STR], ["]"]],
+  [["    stack = ["], ['"Python"', STR], [", "], ['"PyTorch"', STR], [", "], ['"Hugging Face"', STR], [", "], ['"FastAPI"', STR], [", "], ['"PostgreSQL"', STR], ["]"]],
   [[""]],
   [["    "], ["def", KW], [" "], ["build", NAME], ["(self, idea):"]],
   [["        plan = self.research_first(idea)   "], ["# papers, data, baselines", CMT]],

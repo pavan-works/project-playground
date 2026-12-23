@@ -267,7 +267,7 @@ export const WorkExperience = () => {
           AI and full-stack products that real users and clients depend on.
         </p>
         <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.25em] text-[var(--gold)]">
-          AI Engineer · Hrud.ai · Jan 2026 – Present
+          AI Engineer (Team Lead) · Hrud.ai · Jan 2026 – Present
         </p>
       </motion.div>
 
@@ -342,7 +342,7 @@ export const WorkExperience = () => {
             Jan 2026 – Present · Current
           </div>
           <h3 className="mt-1 font-headline text-2xl font-bold text-white md:text-3xl">
-            AI Engineer —{" "}
+            AI Engineer (Team Lead) —{" "}
             <a
               href={HRUDAI_URL}
               target="_blank"
@@ -354,8 +354,9 @@ export const WorkExperience = () => {
             </a>
           </h3>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-white/95">
-            Building production-grade AI systems with LLMs, RAG pipelines and agents, plus the
-            platforms, SaaS products and client work around them.
+            Developing Gemini-powered LLM applications, RAG pipelines and autonomous AI agents with
+            memory and tool integration on Supabase/PostgreSQL — leading delivery from idea to
+            production.
           </p>
         </div>
         <ul className="flex flex-wrap gap-2 md:ml-auto md:max-w-[16rem] md:justify-end">

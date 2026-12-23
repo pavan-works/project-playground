@@ -98,7 +98,7 @@ export const JOURNEY: JourneyStop[] = [
     caption: "Four years of deliberate overfitting to one obsession.",
     description:
       "Deep learning, NLP and systems engineering — plus a long tail of side projects that taught me more than any syllabus could.",
-    marker: "CGPA 8.18",
+    marker: "CGPA 8.48",
     image: j3,
   },
   {
@@ -129,11 +129,11 @@ export const JOURNEY: JourneyStop[] = [
     id: "j6",
     period: "Jan 2026 – Present",
     title: "Shipping Intelligence",
-    place: "Hrud.ai — AI Engineer",
+    place: "Hrud.ai — AI Engineer (Team Lead)",
     kind: "work",
     caption: "From notebooks to systems people depend on.",
     description:
-      "Designing RAG pipelines and autonomous agents in production, leading AI engineering work end to end.",
+      "Developing Gemini-powered LLM applications, RAG pipelines and autonomous AI agents in production while leading engineering delivery.",
     marker: "Current",
     image: j6,
   },
@@ -142,9 +142,10 @@ export const JOURNEY: JourneyStop[] = [
 export const PORTFOLIO_DATA = {
   name: "Solige Pullaiah",
   alias: "Puli Pavan",
-  role: "AI Engineer",
+  role: "AI Engineer (Team Lead)",
   location: "Hyderabad, India",
-  summary: "AI Engineer with hands-on experience in designing, training, and deploying end-to-end ML and LLM-based systems, spanning NLP, Computer Vision, and multimodal learning. Skilled in building retrieval-augmented (RAG) pipelines, transformer-based models, and production-ready AI systems using PyTorch, TensorFlow, Hugging Face, and OpenCV. Seeking AI/ML Engineer roles to develop scalable intelligent systems and applied AI solutions.",
+  summary:
+    "AI Engineer and Team Lead with hands-on experience building and deploying Large Language Model (LLM) applications, Retrieval-Augmented Generation (RAG) pipelines, and AI agents for production environments. Experienced in Machine Learning, NLP, Computer Vision, and Multimodal Deep Learning, with a research background in transformer-based machine translation. Proficient in Python, PyTorch, Hugging Face Transformers, FastAPI, and PostgreSQL. Seeking AI/ML Engineer roles to develop scalable intelligent systems and applied AI solutions.",
   techStack: [
     { id: "ts1", name: "Python", imageUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" },
     { id: "ts2", name: "TensorFlow", imageUrl: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tensorflow/tensorflow-original.svg" },
@@ -176,9 +177,10 @@ export const PORTFOLIO_DATA = {
   experience: [
     {
       company: "Hrud.ai",
-      role: "AI Engineer",
+      role: "AI Engineer (Team Lead)",
       period: "Jan 2026 - Present",
-      description: "Building production-grade AI systems using LLMs and modern AI platforms. Designing RAG pipelines and autonomous agents."
+      description:
+        "Developing Gemini-powered LLM applications, RAG pipelines, and autonomous AI agents with memory and tool integration on Supabase/PostgreSQL, while leading delivery as Team Lead and building the 100+ repo control plane."
     },
     {
       company: "CodeForces",
@@ -303,24 +305,29 @@ export const SKILLSET: SkillCategory[] = [
   {
     id: "ai",
     title: "AI & Machine Learning",
-    blurb: "From classical ML to LLM agents shipped in production.",
+    blurb: "From classical ML and transformers to multi-agent LLM systems in production.",
     icon: "brain",
     items: [
-      ["Machine Learning", "CodeForces — +12% model performance"],
-      ["Deep Learning", "LaMaTEPP, SyncVerse"],
-      ["NLP", "LaMaTEPP — Indic machine translation"],
-      ["RAG", "Ollama Document Assistant, Hrud.ai"],
-      ["LLMs", "Hrud.ai (Gemini), Ollama"],
-      ["Agents", "AI Job Intelligence Agent, Hrud.ai"],
-      ["Prompt Engineering", "RAG & agent workflows"],
+      ["Machine Learning", "CodeForces — +12% perf · scikit-learn, XGBoost"],
+      ["Deep Learning", "PyTorch, PyTorch Lightning, TensorFlow"],
+      ["NLP & Machine Translation", "LaMaTEPP — BLEU, chrF, BERTScore, COMET"],
+      ["RAG & Vector Search", "Ollama Assistant, Hrud.ai — FAISS, Chroma"],
+      ["LLMs & GenAI", "Hugging Face Transformers, Gemini, Ollama"],
+      ["AI & Multi-Agent", "LangChain, LangGraph, Job Intelligence Agent"],
+      ["Computer Vision", "OpenCV, CNNs, YOLOv8, Face Recognition, ANPR"],
+      ["Explainability", "SHAP, LIME, Model Safety Validation"],
     ],
   },
   {
     id: "lang",
     title: "Languages",
-    blurb: "My primary language for ML, LLM and backend work.",
+    blurb: "Core languages across ML, data pipelines and full-stack AI apps.",
     icon: "code",
-    items: [["Python", "ML, DL, NLP, RAG, agents, FastAPI"]],
+    items: [
+      ["Python", "ML, DL, NLP, RAG, agents, FastAPI"],
+      ["SQL", "PostgreSQL (Supabase), ETL & queries"],
+      ["JavaScript", "Web apps, chatbots & full-stack tooling"],
+    ],
   },
   {
     id: "db",
@@ -329,7 +336,7 @@ export const SKILLSET: SkillCategory[] = [
     icon: "database",
     items: [
       ["Supabase", "AI Job Intelligence Agent, Hrud.ai", "SQL"],
-      ["PostgreSQL", "Supabase backends", "SQL"],
+      ["PostgreSQL", "Supabase backends, ETL pipelines", "SQL"],
       ["SQLite", "", "SQL"],
       ["MySQL", "", "SQL"],
       ["Pinecone", "", "Vector"],
@@ -338,13 +345,17 @@ export const SKILLSET: SkillCategory[] = [
   },
   {
     id: "cloud",
-    title: "Cloud & DevOps",
-    blurb: "Shipping and versioning what I build.",
+    title: "MLOps & Cloud",
+    blurb: "Shipping, testing and monitoring production AI systems.",
     icon: "cloud",
     items: [
+      ["FastAPI & REST APIs", "Model deployment & backend services"],
+      ["Docker", "Containerized AI services"],
+      ["MLflow & Optuna", "Experiment tracking & hyperparameter tuning"],
+      ["CI/CD", "194 automated CI tests @ Hrud.ai"],
       ["Microsoft Azure", ""],
       ["Vercel", ""],
-      ["GitHub", "github.com/puli-pro"],
+      ["GitHub", "github.com/puli-pro · 100+ repos"],
     ],
   },
 ];
@@ -470,7 +481,7 @@ export const SOFT_SKILLS: SoftSkill[] = [
     id: "speaking",
     title: "Public Speaking",
     text: "Comfortable explaining ideas to a live audience, and recognised for it in competitions.",
-    evidence: ["2nd Prize — Elocution Competition", "Top 2000 in Super Speaker Season 2 (of 2.53 lakh participants)"],
+    evidence: ["2nd Prize — Iskon Elocution Competition", "Top 2000 in Super Speaker Season 2 (of 2.53 lakh participants)"],
     icon: "speaker",
   },
   {
@@ -518,7 +529,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   {
     id: "a3",
     headline: "2nd",
-    title: "Elocution Competition",
+    title: "Iskon Elocution Competition",
     detail: "Won 2nd prize.",
     icon: "award",
   },
