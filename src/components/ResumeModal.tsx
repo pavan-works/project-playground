@@ -5,8 +5,8 @@ import { Download, ExternalLink, FileText, X } from "lucide-react";
 import { track } from "../lib/analytics";
 import { mascotReact } from "../lib/mascot";
 
-export const RESUME_URL = "/Solige_Pullaiah_Resume_AI.pdf";
-const RESUME_FILENAME = "Solige_Pullaiah_Resume_AI.pdf";
+export const RESUME_URL = "/Solige_Pullaiah_AI_Resume.pdf";
+const RESUME_FILENAME = "Solige_Pullaiah_AI_Resume.pdf";
 
 export const ResumeModal = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
   const wasOpen = useRef(false);
