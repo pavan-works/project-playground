@@ -20,9 +20,7 @@ import {
   Code,
   Terminal,
   Database,
-  Layers,
   Search,
-  Activity,
   Box,
   Eye,
   AudioWaveform as Audio,
@@ -31,13 +29,13 @@ import {
   X,
   ArrowLeft,
 } from "lucide-react";
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { PORTFOLIO_DATA, JOURNEY, JOURNEY_QUOTE, type Project } from "./data";
 import portraitCutout from "./assets/portrait-smile.webp";
 import { AnimatedNav } from "./components/AnimatedNav";
 import { SectionLabel } from "./components/SectionLabel";
-import { JourneySlides } from "./components/JourneySlides";
+import { JourneyScroll } from "./components/JourneyScroll";
 import { Skillset } from "./components/Skillset";
 import { Process } from "./components/Process";
 import { ProjectVisual } from "./components/ProjectVisual";
@@ -259,7 +257,7 @@ const About = () => {
               className="group relative p-6 rounded-3xl bg-[var(--rv-card)] border border-white/5 hover:border-[var(--gold)]/40 transition-all duration-500 hover:-translate-y-1"
             >
               <span className="text-[11px] font-mono text-white/90 tracking-[0.3em]">0{i + 1}</span>
-              <h4 className="mt-3 text-lg font-headline font-bold tracking-tight group-hover:text-[var(--gold)] transition-colors">
+              <h4 className="mt-3 text-lg font-headline font-bold tracking-tight text-[var(--gold)] group-hover:text-[var(--gold-light)] transition-colors">
                 {f.title}
               </h4>
               <p className="mt-2 text-xs leading-relaxed text-[var(--rv-muted)] font-normal">{f.desc}</p>
@@ -272,92 +270,9 @@ const About = () => {
   );
 };
 
-const KIND_META: Record<string, { label: string; Icon: typeof Activity }> = {
-  education: { label: "Education", Icon: Layers },
-  work: { label: "Experience", Icon: Terminal },
-  research: { label: "Research", Icon: FileText },
-};
-
-const ActiveStopPanel = ({ index }: { index: number }) => {
-  const stop = JOURNEY[index];
-  const meta = KIND_META[stop.kind] ?? KIND_META.work;
-  const { Icon } = meta;
-  const accent =
-    stop.kind === "research" ? "var(--indigo)" : stop.kind === "work" ? "var(--emerald)" : "var(--gold)";
-
-  return (
-    <div className="relative flex w-full flex-col justify-center overflow-hidden rounded-[2rem] border border-white/[0.06] bg-[var(--rv-card)]/70 p-8 md:p-10">
-      <span
-        className="pointer-events-none absolute -top-24 -right-16 h-56 w-56 rounded-full blur-[90px] opacity-30"
-        style={{ background: accent }}
-      />
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={stop.id}
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -14 }}
-          transition={{ duration: 0.45 }}
-          className="relative"
-        >
-          <span className="absolute right-0 -top-2 font-headline text-7xl font-bold leading-none text-white/[0.05]">
-            {String(index + 1).padStart(2, "0")}
-          </span>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1 text-[11px] font-mono uppercase tracking-[0.25em] text-white/95">
-              <Icon className="h-3 w-3" />
-              {meta.label}
-            </span>
-            <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-[var(--rv-muted)]">
-              {stop.period}
-            </span>
-            {stop.marker && (
-              <span
-                className="rounded-full px-3 py-1 font-mono text-[11px] uppercase tracking-[0.25em]"
-                style={{ color: accent, background: "rgba(255,255,255,0.05)" }}
-              >
-                {stop.marker}
-              </span>
-            )}
-          </div>
-
-          <h4 className="mt-6 font-headline text-4xl md:text-5xl font-bold tracking-tighter leading-none">
-            {stop.title}
-          </h4>
-          <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.2em] text-white/95">{stop.place}</p>
-
-          <p className="mt-6 font-display text-xl md:text-2xl italic leading-snug" style={{ color: accent }}>
-            “{stop.caption}”
-          </p>
-          <p className="mt-4 max-w-2xl text-sm md:text-[15px] font-normal leading-relaxed text-[var(--rv-muted)]">
-            {stop.description}
-          </p>
-
-          <div className="mt-8 h-px w-full bg-white/[0.07]">
-            <div
-              className="h-px transition-all duration-500"
-              style={{ width: `${((index + 1) / JOURNEY.length) * 100}%`, background: accent }}
-            />
-          </div>
-          <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.3em] text-white/90">
-            Stop {index + 1} of {JOURNEY.length}
-          </p>
-        </motion.div>
-      </AnimatePresence>
-    </div>
-  );
-};
-
 const Experience = () => {
-  // slide = index of the stop shown in the card and the photo beside it
-  const [slide, setSlide] = useState(0);
-  const galleryImages = useMemo(() => JOURNEY.map((s) => s.image!).filter(Boolean), []);
-  const galleryLabels = useMemo(() => JOURNEY.map((s, i) => `Stop ${i + 1}: ${s.title}`), []);
-  const activeStop = Math.min(slide, JOURNEY.length - 1);
-
   return (
-    <section id="journey" className="relative overflow-hidden bg-white/[0.01] py-40">
+    <section id="journey" className="relative overflow-clip bg-white/[0.01] py-28 md:py-36">
       <div className="absolute inset-0 dot-pattern opacity-10" />
       <div className="absolute left-0 top-0 h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
 
@@ -408,19 +323,8 @@ const Experience = () => {
           <span>2010 → now</span>
         </div>
 
-        {/* Active stop card + its photo at the same height */}
-        <div className="mt-16 grid grid-cols-1 items-stretch gap-8 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
-          <div className="flex min-w-0">
-            <ActiveStopPanel index={activeStop} />
-          </div>
-          <div className="flex min-w-0">
-            <JourneySlides
-              images={galleryImages}
-              labels={galleryLabels}
-              index={slide}
-              onChange={setSlide}
-            />
-          </div>
+        <div className="mt-10 md:mt-14">
+          <JourneyScroll />
         </div>
       </div>
     </section>
@@ -964,30 +868,50 @@ const Works = () => {
   );
 };
 
-// Profile written as a small Python class; every value comes from the resume / this site.
+// Who I am, written as a small, runnable Python file: beliefs and what shaped them, no projects.
+// Lines stay within 41 characters so the code never needs sideways scrolling on a phone.
 type CodeToken = [string, string?];
 const KW = "text-[var(--indigo-light)]";
 const NAME = "text-[var(--gold)]";
 const STR = "text-[var(--emerald)]";
 const CMT = "text-[var(--rv-muted)]/90";
 const PROFILE_CODE: CodeToken[][] = [
-  [["class", KW], [" "], ["SoligePullaiah", NAME], [":"]],
-  [["    role = "], ['"AI Engineer (Team Lead) @ Hrud.ai"', STR]],
-  [["    based_in = "], ['"Hyderabad, India"', STR]],
-  [["    focus = ["], ['"RAG"', STR], [", "], ['"LLM agents"', STR], [", "], ['"NLP"', STR], [", "], ['"multimodal DL"', STR], ["]"]],
-  [["    research = ["], ['"LaMaTEPP: Indic machine translation"', STR], [","]],
-  [["                "], ['"SyncVerse: speech-driven lip-sync"', STR], ["]"]],
-  [["    stack = ["], ['"Python"', STR], [", "], ['"PyTorch"', STR], [", "], ['"Hugging Face"', STR], [", "], ['"FastAPI"', STR], [", "], ['"PostgreSQL"', STR], ["]"]],
+  [["from", KW], [" life "], ["import", KW], [" lessons"]],
   [[""]],
-  [["    "], ["def", KW], [" "], ["build", NAME], ["(self, idea):"]],
-  [["        plan = self.research_first(idea)   "], ["# papers, data, baselines", CMT]],
-  [["        system = self.ship(plan)           "], ["# build, evaluate, deploy", CMT]],
-  [["        "], ["return", KW], [" system.keep_improving()"]],
+  [["class", KW], [" "], ["SoligePullaiah", NAME], [":"]],
+  [["    "], ['"""Think clearly. Plan. Then act."""', STR]],
+  [[""]],
+  [["    "], ["# what I believe", CMT]],
+  [["    beliefs = ["]],
+  [["        "], ['"Ask why before how"', STR], [","]],
+  [["        "], ['"A good plan saves time"', STR], [","]],
+  [["        "], ['"Listen first, then lead"', STR], [","]],
+  [["        "], ['"If it is clear, it is kind"', STR], [","]],
+  [["        "], ['"Every mistake is a lesson"', STR], [","]],
+  [["    ]"]],
+  [[""]],
+  [["    "], ["# what shaped me", CMT]],
+  [["    path = ["], ['"School"', STR], [", "], ['"Intermediate"', STR], [","]],
+  [["            "], ['"B.Tech"', STR], [", "], ['"Today"', STR], ["]"]],
+  [[""]],
+  [["    "], ["def", KW], [" "], ["introduce", NAME], ["(self):"]],
+  [["        "], ["for", KW], [" stage "], ["in", KW], [" self.path:"]],
+  [["            print(stage, lessons[stage])"]],
+  [[""]],
+  [["SoligePullaiah", NAME], ["().introduce()"]],
+];
+
+// What the file prints: my story, one lesson per stage.
+const PROFILE_OUTPUT: [stage: string, lesson: string][] = [
+  ["School", "I found my voice. Speaking in public taught me that a clear idea needs clear words."],
+  ["Intermediate", "I learned to lead by listening: many viewpoints, one shared goal."],
+  ["B.Tech", "I found my field in AI, and learned to turn theory into answers for real problems."],
+  ["Today", "I ask why, make a plan, then build. And I bring my team along."],
 ];
 
 const CodeSnippet = () => (
-  <section className="py-32 px-8 bg-white/5 overflow-hidden">
-    <div className="max-w-4xl mx-auto">
+  <section className="py-24 px-4 md:py-32 md:px-8 bg-white/5 overflow-hidden">
+    <div className="max-w-5xl mx-auto">
       <div className="glass-panel rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
         <div className="bg-white/5 px-6 py-4 border-b border-white/5 flex justify-between items-center">
           <div className="flex gap-2">
@@ -998,21 +922,36 @@ const CodeSnippet = () => (
           <span className="text-[11px] font-mono text-[var(--rv-muted)]/90 tracking-widest">solige_pullaiah.py</span>
           <Terminal className="w-3.5 h-3.5 text-[var(--rv-muted)]/90" />
         </div>
-        <div className="p-6 md:p-10 font-code text-xs md:text-sm leading-loose overflow-x-auto">
-          <pre className="font-code text-[var(--rv-muted)]">
-            <code className="font-code">
-              {PROFILE_CODE.map((line, i) => (
-                <div key={i} className="whitespace-pre">
-                  {line.map(([text, cls], j) => (
-                    <span key={j} className={cls}>
-                      {text}
-                    </span>
-                  ))}
-                  {line.length === 1 && line[0][0] === "" ? "\u00a0" : null}
+        <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr]">
+          <div className="overflow-x-auto p-5 font-code text-xs leading-[1.75] md:px-10 md:py-8 md:text-sm md:leading-[1.6]">
+            <pre className="font-code text-[var(--rv-muted)]">
+              <code className="font-code">
+                {PROFILE_CODE.map((line, i) => (
+                  <div key={i} className="whitespace-pre">
+                    {line.map(([text, cls], j) => (
+                      <span key={j} className={cls}>
+                        {text}
+                      </span>
+                    ))}
+                    {line.length === 1 && line[0][0] === "" ? "\u00a0" : null}
+                  </div>
+                ))}
+              </code>
+            </pre>
+          </div>
+          <div className="flex flex-col border-t border-white/10 bg-black/40 p-5 font-code text-xs md:px-10 md:py-8 md:text-sm lg:border-l lg:border-t-0">
+            <p className="text-white">
+              <span className="text-[var(--gold)]">$ </span>python solige_pullaiah.py
+            </p>
+            <dl className="mt-5 flex flex-1 flex-col justify-between">
+              {PROFILE_OUTPUT.map(([stage, lesson]) => (
+                <div key={stage} className="grid flex-1 grid-cols-[5.75rem_1fr] content-center gap-x-3 border-t border-white/10 py-3 leading-relaxed md:grid-cols-[7rem_1fr]">
+                  <dt className="text-[var(--rv-muted)]">{stage}</dt>
+                  <dd className={stage === "Today" ? "font-medium text-[var(--gold)]" : "text-white"}>{lesson}</dd>
                 </div>
               ))}
-            </code>
-          </pre>
+            </dl>
+          </div>
         </div>
       </div>
     </div>

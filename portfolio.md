@@ -60,7 +60,7 @@
 | GitHub | https://github.com/puli-pro (handle `@puli-pro`) — confirmed |
 | Website display name | **Solige Pullaiah** — confirmed ("Puli Pavan" is only an alias/handle) |
 | Profile / avatar photos | `portrait-smile.png` (live hero), `placed_puli.png`, `profile_photo.jpeg` — confirmed |
-| Location | Hyderabad, India (owner-confirmed 2026-10-11; resume PDF still says Visakhapatnam) |
+| Location | Hyderabad, India (owner-confirmed 2026-10-11) |
 
 ### Objective
 Final-year AI Engineering student who designs, trains and deploys end-to-end ML and LLM-based systems across NLP, computer vision and multimodal learning. Builds RAG pipelines, transformer models and production-ready AI systems (PyTorch, TensorFlow, Hugging Face, OpenCV). Seeking **AI/ML Engineer** roles.
@@ -68,7 +68,7 @@ Final-year AI Engineering student who designs, trains and deploys end-to-end ML 
 ### Education
 | Degree / level | Institution | Period | Score |
 |---|---|---|---|
-| B.Tech CSE (AI Specialization) | Vignan's Institute of Information Technology (Autonomous), Visakhapatnam | 2022 – 2026 | CGPA 8.18 |
+| B.Tech CSE (AI Specialization) | Vignan's Institute of Information Technology (Autonomous), Visakhapatnam | 2022 – 2026 | CGPA 8.48 |
 | Senior Secondary (CBSE) | Sri Sathya Sai Institute of Educare | 2020 – 2022 | 75.8% |
 | Secondary (ICSE) | Sri Sathya Sai Gurukulam | 2010 – 2020 | 80% |
 
@@ -152,7 +152,7 @@ project-playground/
 │  ├─ data.ts                 PORTFOLIO_DATA, JOURNEY, JOURNEY_QUOTE, types
 │  ├─ index.css               tokens, fonts, glass-panel, dot-pattern, btn-primary…
 │  ├─ components/AnimatedNav.tsx      floating pill nav + top-right "Hire Me"
-│  ├─ components/JourneySlides.tsx    Journey photo panel (full-size photo per stop, autoplay, dots/arrows)
+│  ├─ components/JourneyScroll.tsx    Journey: pinned photo that changes as the stops scroll past
 │  ├─ components/Skillset.tsx         My Skillset (spotlight bento cards + marquee)
 │  ├─ components/Process.tsx          My Process (6 steps, lens switcher, loop callout)
 │  ├─ components/WorkExperience.tsx   Hrud.ai role card + growth path (`GrowthPath`) + 7 project cards + CodeForces strip
@@ -200,13 +200,13 @@ npm run lint         # tsc --noEmit
 | 1 | **Hero** (`#home`) | "AI ⭧ Engineer" + outlined "& Applied Researcher" (renamed 2026-10-20; split around the portrait's head on landscape screens; outlined on phones too, 0.8px stroke) behind the smiling portrait; location; "Worked at" / "Built with" row | ✅ |
 | 2 | **About** (`#about`) | Summary, stats, identity panel, 4 focus cards | ⚠ confirm the "15+ systems shipped" stat |
 | 3 | **Work Experience** (`#experience`) | "Shipped at Hrud.ai": role card + 7 cards, each with an animated visual: **DevTools Control Center (featured, with the per-seat cost problem + formula)**, Job Galaxy SaaS & Admin Console, NCPL Website AI Chatbot, Career Advisor Bot, NTRview Log, Pulse Celebrations v2, Xencomedical client project; CodeForces strip (+12%) | ✅ |
-| 4 | **Journey** (`#journey`) | Pull-quote, active-stop card + `JourneySlides` photo panel (same height as the card, autoplay 1 → 6, dots / arrows; only the 6 stops — visitor upload removed 2026-10-20) | ✅ (vertical timeline idea in 16.7 still open) |
+| 4 | **Journey** (`#journey`) | Pull-quote, `JourneyScroll`: pinned photo, 6 stops scrolling beside it, loss-curve progress line (replaced the `JourneySlides` carousel 2026-12-26) | ✅ (vertical timeline idea in 16.7 still open) |
 | 5 | **Expertise** (`#expertise`) | **My Skillset** (4 spotlight cards: AI & ML, Languages, Databases, Cloud & DevOps, each row with "where used"; cards numbered 01–04) + "Tools & Platforms" logo grid + "APIs & AI Tools" | ✅ |
 | 6 | **Process** (`#process`) | 6 steps + lens switcher (Research Paper / ML·DL·NLP / RAG / Agents) + "found something useful? update the plan" loop banner + scroll-drawn progress line | ✅ |
 | 7 | **Works** (`#works`) | Engineering Projects (Ollama Document Assistant, AI Job Intelligence Agent) + Research Publications (LaMaTEPP, SyncVerse) as `ProjectCard`s with animated visuals; `DetailModal` (portal, full-width animation on top, floating Back to Works + close, click outside to close) | ✅ (no real screenshots yet) |
 | 8 | **Achievements** (`#achievements`) | Bento grid: 3rd place Sign2Speak (featured), Top 2000 Super Speaker S2, 2nd prize elocution, Hrud.ai team lead, event anchoring | ✅ |
 | 9 | **Soft Skills** (`#soft-skills`) | Leadership, Public Speaking, Event Anchoring, End-to-End Ownership — each with resume-backed evidence only | ✅ |
-| 10 | **CodeSnippet** | `solige_pullaiah.py` — a short Python class describing the owner from real facts (replaced the fake `NeuralInterface`, 2026-10-20) | ✅ |
+| 10 | **CodeSnippet** | `solige_pullaiah.py` — a runnable Python class about the owner himself: beliefs, beside the lesson each life stage taught him. Keep projects out of it, at his request (rewritten 2026-12-26) | ✅ |
 | 11 | **Contact** (`#contact`, "Get In Touch") | Mail / LinkedIn / GitHub cards + **ContactForm** (first/last name, email-or-phone, message ≤ 280, consent) posting to **`/api/contact`** → email to the owner via **Resend** (live); SMS / WhatsApp / Email / Copy fallback only if delivery fails; + Text / WhatsApp / Call / Email panel | ✅ live (§16.17) |
 | 12 | **Footer** | Monogram, © line, nav links, connect links (GitHub → puli-pro), availability badge | ✅ Twitter/X → https://x.com/puli_pullaiah |
 | – | **Not built yet** | **Those Who Shaped Me** (people + "On my own") and the new **My Journey** timeline | ⏳ needs owner input |
@@ -430,7 +430,7 @@ Recent commits (newest first, abridged): `529cded` labels → `2865970` backgrou
 
 | Issue | Where | Suggested fix |
 |---|---|---|
-| Location: site now says **Hyderabad** (owner-confirmed 2026-10-11) but the resume PDF / `Resume-pullaiah.md` still say Visakhapatnam | resume files | Owner to update the PDF; then update `Resume-pullaiah.md` and re-copy to `public/` |
+| ~~Location mismatch between site and resume~~ | resume files | Done 2026-12-24: the new `Solige_Pullaiah_AI_Resume.pdf` and `Resume-pullaiah.md` say Hyderabad |
 | Role title: site/resume say **AI Engineer**; owner describes a growth path ending as **AI Research Engineer** | Work Experience role card, resume, SEO | Decide whether to rename (see §16.15 open questions) |
 | Preview pane stops animating when the app window is hidden (`AnimatePresence` transitions look stuck, screenshots time out) | local testing | Click/screenshot to wake the pane; not a code bug |
 | ~~Role conflict: "AI Intern" vs "AI Engineer" at Hrud.ai~~ **Resolved** — owner confirmed **AI Engineer** | `about_me.md` updated | — |
@@ -464,7 +464,7 @@ Best fits for this portfolio: **command palette**, **bento grid** for About/skil
 
 **Add a project or research paper** — append to `projects` / `researchPapers` in `data.ts` following the `Project` interface (title, category, image, tags, subtitle, year, role, overview, highlights[], tech[], metrics[], github/paperUrl). Cards and modals render automatically.
 
-**Add a journey stop** — append to `JOURNEY` with an imported image; the gallery and `ActiveStopPanel` pick it up.
+**Add a journey stop** — append to `JOURNEY` with an imported image; `JourneyScroll` picks it up; set `focusY` so the subject stays in frame on phones.
 
 **Add a contact link** — append to `CONTACT_LINKS` in `App.tsx` (`label`, `value`, `href`, `logo`, `hint`); grid is `md:grid-cols-3`, adjust if adding a 4th.
 
@@ -657,7 +657,7 @@ Format: dark band, pill "Milestones", H2 **"My Journey"**, vertical timeline, ce
 
 Existing 6 stops stay (school 2010–20 → CBSE 2020–22 → B.Tech 2022–26 → CodeForces 2024 → research 2025 → Hrud.ai 2026). Add/adjust:
 - [ ] Badges: SCHOOL · UNIVERSITY · INTERNSHIP · RESEARCH · HACKATHON · WORK · MILESTONE.
-- [ ] Add stops from the resume: **Sign2Speak hackathon (3rd place)**, **Super Speaker Top 2000** (❓ dates), **graduation 2026** (B.Tech CGPA 8.18).
+- [ ] Add stops from the resume: **Sign2Speak hackathon (3rd place)**, **Super Speaker Top 2000** (❓ dates), **graduation 2026** (B.Tech CGPA 8.48).
 - [x] ~~Keep the Three.js InfiniteGallery as an optional view~~ — the gallery was replaced by the `JourneySlides` photo panel (item 42).
 - [ ] Scroll-linked line-draw animation (`scaleY`).
 
