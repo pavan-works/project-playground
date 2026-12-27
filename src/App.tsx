@@ -414,6 +414,7 @@ const ProjectCard = ({
   return (
     <motion.button
       type="button"
+      data-project-card
       onClick={() => onOpen(item)}
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}

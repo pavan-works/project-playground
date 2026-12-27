@@ -31,6 +31,7 @@ const ProjectCard = ({ p, index }: { p: WorkProject; index: number }) => {
     >
       <div
         ref={ref}
+        data-project-card
         onMouseMove={onMove}
         className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0b1017]/90 transition-all duration-500 hover:-translate-y-1.5 hover:border-[rgba(var(--rgb),0.6)]"
         style={{ "--rgb": rgb } as React.CSSProperties}

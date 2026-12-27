@@ -38,12 +38,12 @@ The app was originally scaffolded via **Google AI Studio** (see [metadata.json](
 | Styling | [Tailwind CSS 4](https://tailwindcss.com/) (via `@tailwindcss/vite`) |
 | Animation | [Motion](https://motion.dev/) (`motion/react`, the successor to Framer Motion) |
 | Icons | [lucide-react](https://lucide.dev/) |
-| 3D / WebGL (installed, currently unused) | [Three.js](https://threejs.org/) via `@react-three/fiber` and `@react-three/drei` |
+| 3D project scenes | [Three.js](https://threejs.org/), loaded only when a project comes near the screen (`@react-three/fiber` and `drei` are installed but unused) |
 | AI/Server (available, optional) | [`@google/genai`](https://www.npmjs.com/package/@google/genai) (Gemini API client), `express`, `dotenv` |
 | Package manager | [Bun](https://bun.sh/) (`bun.lock`, `bunfig.toml`) — npm also works |
 | Linting/Type-checking | `tsc --noEmit`, ESLint (`eslint.config.js`), Prettier (`.prettierrc`) |
 
-> Note: `express`, `@google/genai`, and the Three.js/react-three packages are present as dependencies but are not currently wired into the rendered page — they represent available capabilities (e.g. a future backend or 3D scene) rather than active features.
+> Note: `express`, `@google/genai`, and the react-three packages are present as dependencies but are not currently wired into the rendered page — they represent available capabilities (e.g. a future backend) rather than active features.
 
 ## Project Structure
 
@@ -56,6 +56,7 @@ project-playground/
 ├── api/contact.ts                # Vercel serverless function: contact form → email via Resend
 ├── vite.static-content.ts        # Build step: writes the page text into index.html for crawlers without JavaScript
 ├── vercel.json                   # Vercel: old resume link redirect, security headers, long caching for /assets
+├── tests/                        # `npm test` and friends: see tests/README.md
 ├── Launch_Checklist.md           # Search Console, analytics, backlinks: what is done and what the owner must do
 ├── public/                       # Resume PDF, favicons, og-image, robots.txt, sitemap.xml
 ├── tsconfig.json                 # TypeScript config
@@ -161,6 +162,8 @@ Defined in [package.json](package.json):
 |---|---|
 | `dev` | Starts Vite dev server on port `3000`, reachable from this computer only |
 | `dev:phone` | Same, but open to your Wi-Fi network (`0.0.0.0`) so you can test on a phone. Use it on a network you trust |
+| `test` | Types, SEO and crawlers, speed limits, analytics, contact form, screen sizes, 3D scenes. More commands in [tests/README.md](tests/README.md) |
+| `test:live` · `test:lighthouse` · `test:pagespeed` | The published site · Lighthouse scores · PageSpeed Insights |
 | `build` | Production build (`vite build`) |
 | `build:dev` | Build in development mode |
 | `preview` | Preview a production build locally |
@@ -202,3 +205,4 @@ To personalize or update the portfolio:
 4. **Navigation** → edit [src/components/AnimatedNav.tsx](src/components/AnimatedNav.tsx).
 5. **Section labels** (numbering / line vs pill design) → edit [src/components/SectionLabel.tsx](src/components/SectionLabel.tsx) and the `<SectionLabel n=… text=… />` calls in each section.
 6. **Journey photo panel** → edit [src/components/JourneyScroll.tsx](src/components/JourneyScroll.tsx).
+7. **3D project scenes** → one function per project in [src/three/scenes.ts](src/three/scenes.ts), shapes and materials in [kit.ts](src/three/kit.ts), light and camera in [stage.ts](src/three/stage.ts). The flat SVG version in [ProjectVisual.tsx](src/components/ProjectVisual.tsx) shows where WebGL is missing.

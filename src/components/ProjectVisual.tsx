@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 export type VisualKind =
   | "rag"
@@ -491,21 +491,80 @@ const MAP: Record<VisualKind, () => React.JSX.Element> = {
   delivery: Delivery,
 };
 
-/** Dark, animated "mini product" preview — a themed take on the reference's animated mocks. */
+/** What each 3D scene shows, for screen readers. */
+const ALT: Record<VisualKind, string> = {
+  rag: "3D animation: a page drops into a glass box of vectors, its neighbours light up, and an answer with sources is printed",
+  agents: "3D animation: job cards ride a belt through a scanner that scores them; the best match goes to the Applied tray",
+  mt: "3D animation: a three-sided billboard turns Good morning from English into Telugu and Tamil",
+  lipsync: "3D animation: sound travels from a speaker along a row of pins to a mouth that moves in time",
+  galaxy: "3D animation: a planet ringed by job cards, with one new job flying to the front",
+  devtools: "3D animation: a control desk with Vercel, GitHub and Supabase, seven policy switches, and a wall of repositories",
+  chatbot: "3D animation: a microphone, a visitor's question and a reply taken from the FAQs",
+  career: "3D animation: a game piece passes an eligibility gate and climbs four steps to a flag",
+  interview: "3D animation: a tape recorder listens, notices a silence, and prints a transcript with feedback",
+  pulse: "3D animation: the new app screen comes together, connected to its new database, and confetti falls",
+  delivery: "3D animation: a finished website is packed into a box, delivered on day two and stamped Approved",
+};
+
+/**
+ * The project's animation. Cards start with the flat SVG drawing; when one comes near the screen the 3D stage
+ * is fetched and takes over. Without usable WebGL the SVG simply stays.
+ */
 export const ProjectVisual = ({ kind, className = "" }: { kind: VisualKind; className?: string }) => {
   const Visual = MAP[kind];
+  const host = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [live, setLive] = useState(false);
+
+  useEffect(() => {
+    let gone = false;
+    let unmount: (() => void) | undefined;
+    const near = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        near.disconnect();
+        const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        import("../three/stage")
+          .then(({ mountScene }) => {
+            if (gone || !canvas.current) return;
+            return mountScene(kind, canvas.current, { still, onReady: () => setLive(true), onLost: () => setLive(false) });
+          })
+          .then((stop) => {
+            if (gone) stop?.();
+            else unmount = stop;
+          })
+          .catch(() => {
+            /* no WebGL, or the download failed: the SVG stays */
+          });
+      },
+      { rootMargin: "700px 0px" },
+    );
+    if (host.current) near.observe(host.current);
+    return () => {
+      gone = true;
+      near.disconnect();
+      unmount?.();
+    };
+  }, [kind]);
+
   return (
     <div
-      className={`pv flex items-center justify-center overflow-hidden bg-[#06090d] ${className}`}
-      style={{
-        backgroundImage:
-          "radial-gradient(circle at 50% 0%, rgba(34,211,238,0.10), transparent 60%), linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)",
-        backgroundSize: "auto, 28px 28px, 28px 28px",
-      }}
+      ref={host}
+      data-visual={live ? "3d" : "svg"}
+      className={`pv overflow-hidden bg-[#070b10] ${/\babsolute\b/.test(className) ? "" : "relative"} ${className}`}
     >
-      <div className="h-full w-full max-w-[560px] p-4 md:p-6">
-        <Visual />
-      </div>
+      {!live && (
+        <div className="mx-auto h-full w-full max-w-[560px] p-4 md:p-6">
+          <Visual />
+        </div>
+      )}
+      <canvas
+        ref={canvas}
+        role="img"
+        aria-label={ALT[kind]}
+        aria-hidden={!live}
+        className={`absolute inset-0 h-full w-full transition-opacity duration-500 ${live ? "opacity-100" : "opacity-0"}`}
+      />
     </div>
   );
 };
