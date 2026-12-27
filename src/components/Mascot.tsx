@@ -691,7 +691,8 @@ export const Mascot = () => {
       x = r.left - 4;
       y = r.top - s - 6;
       rightAligned = false;
-    } else if (!modal && window.scrollY <= window.innerHeight * 0.45) {
+    } else if (!modal && !homeRef.current && window.scrollY <= window.innerHeight * 0.45) {
+      // beside the portrait, unless the visitor has already put it somewhere
       const portrait = document.querySelector<HTMLElement>("[data-mascot-portrait]");
       if (portrait) {
         const pr = portrait.getBoundingClientRect();
@@ -1370,7 +1371,7 @@ export const Mascot = () => {
                     <circle cx={60} cy={70} r={50} fill="url(#byte-glow)" />
 
                     {/* antenna — the "AI" signal: green while it talks or thinks, rose when smitten */}
-                    <motion.g style={{ x: antX, y: antY, rotate: antR, transformOrigin: "60px 37px" }}>
+                    <motion.g style={{ x: antX, y: antY, rotate: antR, transformBox: "fill-box", originX: 0, originY: 1 }}>
                       <path d="M60 37 C60 29 64 25 66 21" fill="none" stroke="#0b6d86" strokeWidth={3} strokeLinecap="round" />
                       <motion.circle
                         cx={66}

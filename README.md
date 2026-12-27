@@ -74,7 +74,7 @@ project-playground/
 │   ├── vite-env.d.ts              # Vite/TS ambient types
 │   ├── components/
 │   │   ├── AnimatedNav.tsx        # Floating pill nav + top-right "Hire Me" button
-│   │   ├── JourneySlides.tsx      # Journey photo panel: full-size photo per stop, autoplay, dots/arrows
+│   │   ├── JourneyScroll.tsx      # Journey: pinned photo, stops scroll beside it
 │   │   ├── SectionLabel.tsx       # Numbered section labels ("line" / "pill" designs, ?labels= preview)
 │   │   ├── ResumeModal.tsx        # Resume preview + download modal and ResumeButton
 │   │   ├── Skillset.tsx           # "My Skillset" spotlight cards + marquee
@@ -104,12 +104,12 @@ The page (`PortfolioLanding` in [src/App.tsx](src/App.tsx)) renders, top to bott
 3. **`Hero`** (`#home`) — full-height intro with a large "AI Engineer & Applied Researcher" headline behind the smiling portrait (on landscape screens "& Applied" and "Researcher" sit either side of the head; the second line is outlined on every screen size), location, and a bottom row **"Worked at** Hrud.ai · CodeForces" / **"Built with** OpenAI · Hugging Face · Supabase".
 4. **`About`** (`#about`) — profile summary, key stats, an "Identity" panel and 4 focus-area cards (RAG & Retrieval, Agentic Systems, Applied Research, Production ML).
 5. **`WorkExperience`** (`#experience`) — "Shipped at Hrud.ai": the AI Engineer role card, seven project cards (DevTools Control Center first, Job Galaxy, NCPL chatbot, Career Advisor Bot, NTRview Log, Pulse Celebrations v2, Xencomedical), each with an **animated visual**, plus a CodeForces strip.
-6. **`Experience`** (`#journey`) — "The Journey": quote, the active-stop card and, beside it, `JourneySlides`: that stop's photo filling a box of the same height, autoplaying forward 1 → 6 (dots, prev/next, arrow keys; pauses on hover and for reduced motion). Only the 6 journey stops are shown (the visitor image upload was removed on 2026-10-20).
+6. **`Experience`** (`#journey`) — "The Journey": quote, then `JourneyScroll`: the photo stays pinned while the 6 stops scroll beside it (under it on phones), and each stop's photo rises over the last. The line on the photo is the loss curve from the quote, drawn as you scroll. Reduced motion swaps photos without the wipe.
 7. **`Expertise`** (`#expertise`) — **My Skillset** (`Skillset`: AI & ML, Languages, Databases, Cloud & DevOps as spotlight cards with "where I used it", plus a skills marquee) followed by the logo grids "Tools & Platforms" / "APIs & AI Tools".
 8. **`Process`** (`#process`) — "My Process": six steps (Understand the Problem → Plan the Architecture → Check What Already Exists → Design → Build & Evaluate → Deploy & Improve) with a lens switcher (Research Paper · ML/DL/NLP · RAG · Agents) and a feedback-loop callout.
 9. **`Works`** (`#works`) — "Selected Works": Engineering Projects and Research Publications as `ProjectCard`s with animated visuals (RAG pipeline, job-search agent, English→Telugu/Tamil translation, speech→lip-sync). Opening one shows a full-width animation, details, and floating **Back to Works** / close buttons (clicking the empty area also closes).
 10. **`Achievements`** (`#achievements`) and **`SoftSkills`** (`#soft-skills`) — built only from facts in the resume.
-11. **`CodeSnippet`** — a code window titled `solige_pullaiah.py`: a short, valid Python class describing the owner (role, location, focus, research, stack, and how he builds), written only from resume/site facts and set in JetBrains Mono (`font-code`).
+11. **`CodeSnippet`** — a code window titled `solige_pullaiah.py`: a short, runnable Python class about the person, not projects: his beliefs, beside its output, the lesson each stage of life taught him. Drawn from the owner's own notes; set in JetBrains Mono (`font-code`). Edit `PROFILE_CODE` and `PROFILE_OUTPUT` together.
 12. **`Contact`** (`#contact`) — Mail / LinkedIn / GitHub cards plus the **`ContactForm`**: first/last name, email-or-phone, message and consent. Sending posts to **`/api/contact`** ([api/contact.ts](api/contact.ts), a Vercel serverless function) which validates it, blocks bots and emails it to the owner through **Resend**; if delivery fails the form offers SMS / WhatsApp / email / copy instead. Side panel: Text, WhatsApp, Call, Email.
 13. **`Footer`** — logo, navigation/social links (GitHub → `github.com/puli-pro`), and an "Available" status badge.
 
@@ -191,4 +191,4 @@ To personalize or update the portfolio:
 3. **Section layout, copy, or styling** → edit the relevant section component in [src/App.tsx](src/App.tsx) (e.g. `Hero`, `About`, `Contact`) or the shared color/typography tokens in [src/index.css](src/index.css).
 4. **Navigation** → edit [src/components/AnimatedNav.tsx](src/components/AnimatedNav.tsx).
 4. **Section labels** (numbering / line vs pill design) → edit [src/components/SectionLabel.tsx](src/components/SectionLabel.tsx) and the `<SectionLabel n=… text=… />` calls in each section.
-5. **Journey photo panel** → edit [src/components/JourneySlides.tsx](src/components/JourneySlides.tsx).
+5. **Journey photo panel** → edit [src/components/JourneyScroll.tsx](src/components/JourneyScroll.tsx).

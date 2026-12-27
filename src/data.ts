@@ -57,6 +57,8 @@ export interface JourneyStop {
   description: string;
   marker?: string;
   image?: string;
+  /** Where the subject sits in the photo, 0 (top) to 100 (bottom): keeps it in frame when cropped wide. */
+  focusY?: number;
 }
 
 export const JOURNEY_QUOTE = {
@@ -76,6 +78,7 @@ export const JOURNEY: JourneyStop[] = [
       "Ten years of schooling where asking 'but how does it actually work?' became a habit long before I had a keyboard to answer it with.",
     marker: "80%",
     image: j1,
+    focusY: 78,
   },
   {
     id: "j2",
@@ -88,6 +91,7 @@ export const JOURNEY: JourneyStop[] = [
       "Senior secondary years spent falling for linear algebra and probability — the two things that would later quietly run everything I build.",
     marker: "75.8%",
     image: j2,
+    focusY: 50,
   },
   {
     id: "j3",
@@ -100,6 +104,7 @@ export const JOURNEY: JourneyStop[] = [
       "Deep learning, NLP and systems engineering — plus a long tail of side projects that taught me more than any syllabus could.",
     marker: "CGPA 8.48",
     image: j3,
+    focusY: 62,
   },
   {
     id: "j4",
@@ -112,6 +117,7 @@ export const JOURNEY: JourneyStop[] = [
       "Shipped ML and deep learning work against real data and real constraints, lifting model performance by 12% along the way.",
     marker: "+12% perf",
     image: j4,
+    focusY: 80,
   },
   {
     id: "j5",
@@ -124,6 +130,7 @@ export const JOURNEY: JourneyStop[] = [
       "Two manuscripts under review: adapter-based low-resource Indic translation, and a multimodal transformer for speech-driven lip synchronisation.",
     marker: "2 papers",
     image: j5,
+    focusY: 55,
   },
   {
     id: "j6",
@@ -136,6 +143,7 @@ export const JOURNEY: JourneyStop[] = [
       "Developing Gemini-powered LLM applications, RAG pipelines and autonomous AI agents in production while leading engineering delivery.",
     marker: "Current",
     image: j6,
+    focusY: 42,
   },
 ];
 
