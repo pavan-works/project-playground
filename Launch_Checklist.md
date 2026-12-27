@@ -7,7 +7,7 @@ Site: https://soligepullaiah.vercel.app/ · Written 2026-12-28.
 
 | Step | Status |
 |---|---|
-| Sitemap, robots.txt | Done: `public/sitemap.xml`, `public/robots.txt` (live after the next push to `main`) |
+| Sitemap, robots.txt | Done: `public/sitemap.xml`, `public/robots.txt` |
 | Google Analytics | Done: GA4 `G-8BCR079P25` runs through Tag Manager `GTM-TL89NBZ2` |
 | Conversion tracking | Events are sent. **Owner:** mark them as key events (step 2) |
 | Lighthouse | Done, results below |
@@ -19,21 +19,21 @@ Site: https://soligepullaiah.vercel.app/ · Written 2026-12-28.
 | Articles and Reddit | **Owner** (step 4) |
 | Own domain | Optional, **owner** (step 5) |
 
-## Lighthouse (2026-12-28)
+## PageSpeed Insights (live site, 2026-12-28)
 
 | | Performance | Accessibility | Best practices | SEO |
 |---|---|---|---|---|
-| Live site, phone | 63 | 97 | 100 | 100 |
-| New build, phone | 65 | 100 | 100 | 100 |
-| New build, desktop | 94 | 100 | 100 | 100 |
+| Before, phone | could not be scored (`NO_LCP`) | 97 | 100 | 100 |
+| Now, phone | 81 | 100 | 100 | 100 |
+| Now, desktop | 98 | 100 | 100 | 100 |
 
-One run each; the new build ran on a local server, and scores move by a few points between runs.
-On a phone the main content appears at 6.0 s in the slowed-down test (was 7.6 s). The largest remaining parts are the
-2-second splash (kept by choice), Google Fonts and Tag Manager.
+One run each; scores move by a few points between runs. On a phone, first paint is 0.9 s and the hero photo counts as the
+main content at 5.0 s, because it appears after the 2-second splash (kept by choice). Still listed: unused JavaScript
+(179 KiB, partly Tag Manager), a short wait for our own stylesheet, and missing source maps (does not affect the score).
 
 ## Owner steps
 
-### 1. Google Search Console (about 10 minutes, after the push)
+### 1. Google Search Console (about 10 minutes)
 
 1. Open https://search.google.com/search-console with the Google account that owns the Tag Manager container.
 2. Add property → **URL prefix** → `https://soligepullaiah.vercel.app/`. ("Domain" will not work: Vercel owns `vercel.app`.)
