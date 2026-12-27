@@ -165,30 +165,36 @@ export const Process = () => {
       <div className="absolute left-1/2 top-0 h-px w-full -translate-x-1/2 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
       <div className="pointer-events-none absolute -left-40 top-1/3 h-[480px] w-[480px] rounded-full bg-[var(--indigo)]/10 blur-[150px]" />
 
+      {/* same heading block as the other sections */}
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.7 }}
+        className="relative z-10 mb-14 flex flex-col items-center px-6 text-center md:px-14"
+      >
+        <SectionLabel n="05" text="My Process" align="center" />
+        <h2 className="mt-6 bg-gradient-to-b from-white via-white to-white/40 bg-clip-text font-headline text-4xl font-extrabold leading-[0.98] tracking-tight text-transparent md:text-7xl">
+          Idea to Production
+        </h2>
+        <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/95 md:text-lg">
+          A structured, practical approach to taking an AI idea from a problem statement to a system
+          people can use — whether it ends as a research paper, a trained model, a RAG pipeline or an
+          agent.
+        </p>
+      </motion.div>
+
       <div className="relative z-10 mx-auto grid w-full gap-14 px-6 md:px-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
-        {/* sticky intro */}
-        <div className="lg:sticky lg:top-6 lg:self-start">
+        {/* sticky controls: lens switcher + step tracker */}
+        <div className="lg:sticky lg:top-24 lg:self-start">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7 }}
           >
-            <SectionLabel n="05" text="My Process" align="left" />
-            <h2 className="mt-5 font-headline text-3xl font-extrabold leading-[1.02] tracking-tight text-white md:text-5xl [overflow-wrap:anywhere]">
-              Here&apos;s how I turn ideas into{" "}
-              <span className="bg-gradient-to-r from-[var(--gold)] to-[var(--indigo-light)] bg-clip-text text-transparent">
-                real-world applications
-              </span>
-            </h2>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-white/95 md:text-lg">
-              A structured, practical approach to taking an AI idea from a problem statement to a
-              system people can use — whether it ends as a research paper, a trained model, a RAG
-              pipeline or an agent.
-            </p>
-
             {/* lens switcher */}
-            <div className="mt-6">
+            <div>
               <div className="mb-3 font-mono text-[11px] uppercase tracking-[0.3em] text-white/95">
                 See the process through…
               </div>
