@@ -165,7 +165,7 @@ export const Skillset = () => (
       className="flex flex-col items-center text-center mb-14"
     >
       <SectionLabel n="04" text="Tech Stack" align="center" />
-      <h2 className="mt-6 font-headline font-extrabold tracking-tight leading-[0.95] text-5xl md:text-7xl text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-white/40">
+      <h2 className="mt-6 font-headline font-extrabold tracking-tight leading-[0.98] text-[clamp(1.5rem,7.6vw,4.5rem)] text-transparent bg-clip-text bg-gradient-to-b from-white via-white to-white/40">
         My Skillset
       </h2>
       <p className="mt-5 max-w-2xl text-base md:text-lg text-white/90 leading-relaxed">

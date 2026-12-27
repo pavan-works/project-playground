@@ -32,7 +32,7 @@ const ProjectCard = ({ p, index }: { p: WorkProject; index: number }) => {
       <div
         ref={ref}
         onMouseMove={onMove}
-        className="group relative h-full overflow-hidden rounded-3xl border border-white/15 bg-[#0b1017]/90 transition-all duration-500 hover:-translate-y-1.5 hover:border-[rgba(var(--rgb),0.6)]"
+        className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0b1017]/90 transition-all duration-500 hover:-translate-y-1.5 hover:border-[rgba(var(--rgb),0.6)]"
         style={{ "--rgb": rgb } as React.CSSProperties}
       >
         <div
@@ -54,7 +54,7 @@ const ProjectCard = ({ p, index }: { p: WorkProject; index: number }) => {
         {p.visual && (
           <ProjectVisual kind={p.visual} className="h-52 w-full shrink-0 border-b border-white/10 md:h-56" />
         )}
-        <div className="relative flex h-full flex-col p-7 md:p-8">
+        <div className="relative flex flex-1 flex-col p-7 md:p-8">
           <span
             className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border px-3 py-1 font-mono text-[11px] uppercase tracking-[0.25em]"
             style={{
@@ -172,14 +172,13 @@ const GrowthPath = () => {
         </a>
       </div>
 
-      <div role="tablist" aria-label="Growth at Hrud.ai" className="flex flex-wrap items-center gap-2">
+      <div role="group" aria-label="Growth at Hrud.ai" className="flex flex-wrap items-center gap-2">
         {GROWTH_STAGES.map((g, i) => {
           const isActive = i === active;
           return (
             <div key={g.id} className="flex items-center gap-2">
               <button
-                role="tab"
-                aria-selected={isActive}
+                aria-pressed={isActive}
                 type="button"
                 onClick={() => setActive(i)}
                 className={`rounded-full border px-4 py-2 font-mono text-xs tracking-wider transition-all duration-300 ${
@@ -260,7 +259,7 @@ export const WorkExperience = () => {
         className="mb-12 flex flex-col items-center text-center"
       >
         <SectionLabel n="02" text="Work Experience" align="center" />
-        <h2 className="mt-6 bg-gradient-to-b from-white via-white to-white/40 bg-clip-text font-headline text-4xl font-extrabold leading-[0.98] tracking-tight text-transparent md:text-7xl">
+        <h2 className="mt-6 bg-gradient-to-b from-white via-white to-white/40 bg-clip-text font-headline text-[clamp(1.5rem,7.6vw,4.5rem)] font-extrabold leading-[0.98] tracking-tight text-transparent pb-[0.16em]">
           Shipped at Hrud.ai
         </h2>
         <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/95 md:text-lg">

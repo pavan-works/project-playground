@@ -17,7 +17,6 @@ const MAX_NAME = 60;
 const MAX_REACH = 120;
 const MAX_BODY_BYTES = 8_000;
 const MIN_FILL_MS = 3_000; // humans need more than 3 s to fill the form
-const MAX_FILL_MS = 24 * 60 * 60 * 1000;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const RATE_MAX = 5; // messages per IP per window
 
@@ -70,8 +69,10 @@ export async function POST(request: Request): Promise<Response> {
   }
 
   // Bot checks: the hidden field must stay empty and the form must not be submitted instantly.
-  const elapsed = Date.now() - Number(data.startedAt);
-  if (clean(data.company) !== "" || !Number.isFinite(elapsed) || elapsed < MIN_FILL_MS || elapsed > MAX_FILL_MS) {
+  // The page measures the time itself, so a wrong clock or a tab left open for days can't block a real
+  // person. `startedAt` is what pages loaded before this change still send.
+  const elapsed = data.elapsedMs !== undefined ? Number(data.elapsedMs) : Date.now() - Number(data.startedAt);
+  if (clean(data.company) !== "" || !Number.isFinite(elapsed) || elapsed < MIN_FILL_MS) {
     return json(400, { ok: false, error: "Your message could not be sent. Please try again, or use a direct link." });
   }
 

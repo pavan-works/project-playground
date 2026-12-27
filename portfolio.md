@@ -2,7 +2,7 @@
 
 > Consolidated master document for the `project-playground` repository: what the portfolio is, everything built so far, how to run/edit/extend it, and what is still pending.
 > Compiled from: `README.md`, `about_me.md`, `Resume-pullaiah.md`, `Ravindra_portfolio.md`, `21st_dev.md`, `AGENTS.md`, `src/data.ts`, `src/App.tsx`, `src/index.css`, config files, `stitch_modern_glow_portfolio/`, and the git history.
-> Last updated: 2026-10-20.
+> Last updated: 2026-12-28.
 
 ---
 
@@ -117,9 +117,9 @@ Final-year AI Engineering student who designs, trains and deploys end-to-end ML 
 | Styling | Tailwind CSS 4 via `@tailwindcss/vite` | No `tailwind.config.js`; tokens in `src/index.css` |
 | Animation | `motion` (Framer Motion successor) | `initial/animate/whileInView` throughout |
 | Icons | `lucide-react` | |
-| 3D | `three`, `@react-three/fiber`, `@react-three/drei` | Installed but **no longer used** (the Journey 3D gallery was replaced by `JourneySlides.tsx` on 2026-10-16) |
+| 3D | `three`, `@react-three/fiber`, `@react-three/drei` | Installed but **no longer used** (the Journey 3D gallery was replaced on 2026-10-16; now `JourneyScroll.tsx`) |
 | Server/AI | `express`, `dotenv`, `@google/genai` | Installed, **not wired into the page** |
-| Package manager | Bun (`bun.lock`, `bunfig.toml`); npm also works (`package-lock.json` exists, untracked) |
+| Package manager | Bun (`bun.lock`, `bunfig.toml`); npm also works (`package-lock.json`, also tracked; it alone has the 2026-12-28 security updates) |
 | Quality | `tsc --noEmit` (`npm run lint`), ESLint, Prettier | |
 | Integrations | Google AI Studio (`metadata.json`), Lovable (`AGENTS.md`, `.lovable/project.json`) | |
 
@@ -159,8 +159,9 @@ project-playground/
 │  ├─ components/ResumeModal.tsx      resume preview + Download modal, `ResumeButton` (nav, About, Contact)
 │  ├─ components/ProjectVisual.tsx    11 animated SVG visuals (keyframes in index.css, .pv-*)
 │  ├─ components/SoftSkillsAchievements.tsx  Achievements + Professional Soft Skills
-│  ├─ components/ContactForm.tsx      message form -> prefilled SMS / WhatsApp / email
+│  ├─ components/ContactForm.tsx      message form -> /api/contact (Resend); SMS / WhatsApp / email if it fails
 │  ├─ hooks/use-mobile.tsx
+│  ├─ lib/analytics.ts        visitor events -> Google Tag Manager -> GA4
 │  ├─ lib/error-capture.ts  error-page.ts  lovable-error-reporting.ts
 │  └─ assets/
 │     ├─ portrait-smile.png   CURRENT hero portrait (composite, transparent)
@@ -176,7 +177,8 @@ project-playground/
 
 ```bash
 npm install          # or: bun install
-npm run dev          # Vite on http://localhost:3000 (host 0.0.0.0)
+npm run dev          # Vite on http://localhost:3000 (this computer only)
+npm run dev:phone    # same, open to the Wi-Fi network for testing on a phone
 npm run build        # production build -> dist/
 npm run preview      # serve the build
 npm run lint         # tsc --noEmit
@@ -196,7 +198,7 @@ npm run lint         # tsc --noEmit
 | # | Section (`id`) | What it contains | Status |
 |---|---|---|---|
 | 0 | **Loading screen** | Animated "Portfolio" title reveal, ~2 s | ✅ |
-| – | **AnimatedNav** | Floating pill nav (Home, About, Experience, Expertise, Works) that collapses on scroll + fixed top-right **Hire Me** button → `#contact` (phones: shown when the nav is collapsed) | ✅ |
+| – | **AnimatedNav** | Floating pill nav (Home, About, Experience, Expertise, Works) that collapses on scroll into a keyboard-friendly menu button + fixed top-right **Hire Me** button → `#contact` (phones: shown when the nav is collapsed) | ✅ |
 | 1 | **Hero** (`#home`) | "AI ⭧ Engineer" + outlined "& Applied Researcher" (renamed 2026-10-20; split around the portrait's head on landscape screens; outlined on phones too, 0.8px stroke) behind the smiling portrait; location; "Worked at" / "Built with" row | ✅ |
 | 2 | **About** (`#about`) | Summary, stats, identity panel, 4 focus cards | ⚠ confirm the "15+ systems shipped" stat |
 | 3 | **Work Experience** (`#experience`) | "Shipped at Hrud.ai": role card + 7 cards, each with an animated visual: **DevTools Control Center (featured, with the per-seat cost problem + formula)**, Job Galaxy SaaS & Admin Console, NCPL Website AI Chatbot, Career Advisor Bot, NTRview Log, Pulse Celebrations v2, Xencomedical client project; CodeForces strip (+12%) | ✅ |
@@ -208,7 +210,7 @@ npm run lint         # tsc --noEmit
 | 9 | **Soft Skills** (`#soft-skills`) | Leadership, Public Speaking, Event Anchoring, End-to-End Ownership — each with resume-backed evidence only | ✅ |
 | 10 | **CodeSnippet** | `solige_pullaiah.py` — a runnable Python class about the owner himself: beliefs, beside the lesson each life stage taught him. Keep projects out of it, at his request (rewritten 2026-12-26) | ✅ |
 | 11 | **Contact** (`#contact`, "Get In Touch") | Mail / LinkedIn / GitHub cards + **ContactForm** (first/last name, email-or-phone, message ≤ 280, consent) posting to **`/api/contact`** → email to the owner via **Resend** (live); SMS / WhatsApp / Email / Copy fallback only if delivery fails; + Text / WhatsApp / Call / Email panel | ✅ live (§16.17) |
-| 12 | **Footer** | Monogram, © line, nav links, connect links (GitHub → puli-pro), availability badge | ✅ Twitter/X → https://x.com/puli_pullaiah |
+| 12 | **Footer** | Monogram, © line, nav links (incl. Experience and Contact since 2026-12-28), connect links (GitHub → puli-pro), availability badge | ✅ Twitter/X → https://x.com/puli_pullaiah |
 | – | **Not built yet** | **Those Who Shaped Me** (people + "On my own") and the new **My Journey** timeline | ⏳ needs owner input |
 
 ### Hero details
@@ -365,8 +367,21 @@ Built so far:
 48. **Background never dims text (2026-10-20):** the global vignette is now the first element in the page at `z-0`, so every section and the footer paint above it; the Selected Works emerald glow sits at `-z-10` inside an `isolate`d section. A check of all 431 text elements found no background layer on top of any text. The hero's "& Applied Researcher" is outlined on phones too (0.8px stroke instead of solid text). *(A site-wide text-brightening pass was tried the same day and reverted at the owner's request — see §15.)*
 49. **Audit clean-up, part 1 (2026-10-20):** hero row split into **"Worked at"** Hrud.ai · CodeForces and **"Built with"** OpenAI · Hugging Face · Supabase (no longer implies working *with* OpenAI); the fake `NeuralInterface` block replaced by `solige_pullaiah.py` (data-driven `PROFILE_CODE` tokens, JetBrains Mono so it aligns; scrolls inside its box on phones); the Journey's "+ Add your own images" visitor upload removed; every section numbered in page order 01–09.
 50. **Section labels component (2026-10-20):** `src/components/SectionLabel.tsx` renders all 9 labels. Two designs: `"line"` (default — cyan line + cyan text on the left) and `"pill"` (cyan-dot pill aligned with its heading). Switch with `SECTION_LABEL_STYLE`, or preview via `?labels=line` / `?labels=pill`. The duplicate "Technical Stack" pill under "04 / Tech Stack" was merged into the one label. **Owner still to choose the final design.**
+51. **Journey photo panel (2026-12-26 to 28):** the `JourneySlides` carousel was replaced by `JourneyScroll`. On large screens the heading and photo stay in place while the stops scroll beside them, and each photo changes fully with its stop.
+52. **My Process pin + "Idea to Production" heading (2026-12-27 to 28):** heading, intro and left panel stay in place; only the step cards scroll. Uses the `pin` / `short` variants in `index.css`.
+53. **Full site audit and fixes (2026-12-28):**
+    - **Hrud.ai project cards** cut off their last row at every size; the tags and the links (jobgalaxy.app, Admin console, xencomedical.com) are visible again.
+    - **Section links** such as `/#contact` now land on the section instead of the top of the page.
+    - **Phones:** "Achievements" and "Engineering the" no longer run off the screen; section headings share one fluid size; "Under review", "mBART" and the email address no longer break mid-word; the resume window has its **Open** button; layout holds down to 320px.
+    - **Headings:** letter tails (the "g" in "Something") are no longer sliced; the Contact intro is centred.
+    - **Contact form:** measures time spent instead of trusting the visitor's clock, and a tab left open for days still sends; jumps to the first field that needs fixing; errors are tied to their fields; a sent message can't be sent twice by accident.
+    - **Keyboard / screen readers:** the collapsed menu is a real button and its hidden links are skipped; the resume window takes and returns focus.
+    - **Resume:** the older PDF (CGPA 8.18) redirects to the current one (8.48) through `vercel.json`. The file itself is still in the repo.
+    - **SEO / safety:** `robots.txt`, `sitemap.xml`, a no-JavaScript message, two security headers; `npm audit` went from 7 issues (2 critical) to 0; `npm run dev` is no longer open to the network (`dev:phone` is).
+    - **Code:** unused imports removed, `any` types removed, footer gained Experience and Contact links.
+54. **Launch and SEO pass (2026-12-28):** page text now in the HTML for AI and other crawlers without JavaScript (`vite.static-content.ts`); `WebSite` + `ProfilePage` + `Person` structured data; hero photo fetched during the splash; font rules in `src/fonts.css` (no wait for fonts.googleapis.com); splash words visible from the first frame, because PageSpeed Insights could not score the page while everything started invisible (`NO_LCP`); image sizes set; clickjacking and opener headers; Journey photos as WebP and fetched only when the section is near; hashed files cached for a year (`vercel.json`). Lighthouse on desktop 94 / 100 / 100 / 100. Owner steps: [`Launch_Checklist.md`](Launch_Checklist.md).
 
-Recent commits (newest first, abridged): `529cded` labels → `2865970` background colour falling on text → `d763b98` text colour → `b9e2a7e` role name correction → `8bf83b8` fixing My Process → `c8db772` autofill fix → `24a9573` contact across all devices → `c375fed` Every stop → … → `d3933ae` portfolio overwritten → `d0e517a` Let's Build + fixed buttons → `502f8da` font colours, twitter links → `8c2b74a` About summary, Hyderabad, SEO → `a7e73f3` components/assets/config → `040dfad` project view + docs → `bff2397` Hire Me + DevTools first. Everything up to item 50 is committed and pushed (2026-10-20).
+Recent commits up to 2026-10-20 (newest first, abridged; see `git log` for later ones): `529cded` labels → `2865970` background colour falling on text → `d763b98` text colour → `b9e2a7e` role name correction → `8bf83b8` fixing My Process → `c8db772` autofill fix → `24a9573` contact across all devices → `c375fed` Every stop → … → `d3933ae` portfolio overwritten → `d0e517a` Let's Build + fixed buttons → `502f8da` font colours, twitter links → `8c2b74a` About summary, Hyderabad, SEO → `a7e73f3` components/assets/config → `040dfad` project view + docs → `bff2397` Hire Me + DevTools first. Everything up to item 50 is committed and pushed (2026-10-20).
 
 ---
 
@@ -382,19 +397,21 @@ Recent commits (newest first, abridged): `529cded` labels → `2865970` backgrou
 - [ ] **SyncVerse links:** no `github`/`paperUrl` yet; add if/when public (the `DetailModal` handles missing links).
 - [ ] **Verify claims:** "15+ Systems shipped" and "∞ Curiosity" in `ABOUT_STATS` are not supported by the resume; confirm or change (Report.md suggests "7 production projects at Hrud.ai · 100+ repos managed · 194 CI tests · 2 manuscripts under review").
 - [ ] **Honest project copy (audit #1, critical):** Ollama Document Assistant (site: FAISS/Chroma/FastAPI/re-ranking; repo: Flask, whole-file prompt, no retrieval) and AI Job Intelligence Agent (site: multi-agent, LinkedIn API, Supabase; repo: fixed fetch → normalise → dedupe pipeline, no Supabase). Rewrite in `data.ts` (Report.md §4 has honest wording) or build the real features.
+- [ ] **Owner launch steps:** Search Console, key events, GitHub / LinkedIn links. See [`Launch_Checklist.md`](Launch_Checklist.md).
+- [ ] **SyncVerse status:** the site says two manuscripts are under review; the resume says so only for LaMaTEPP. Owner to confirm.
 - [ ] **Research proof (audit #2):** LaMaTEPP "Read Paper" opens a PNG screenshot on Drive and the result says "Estimated +5–10 BLEU"; SyncVerse names no baseline.
 - [ ] **Filler copy still on the site:** "neural artifacts and computational experiments executed with absolute precision" (Selected Works), "All neural rights reserved. Designed for the future of intelligence" (footer), "…through neural synthesis" (loader tagline — the loader itself stays).
 - [ ] **One Hrud.ai title story:** "AI Engineer · Jan 2026 – Present" vs growth path "AI Intern → AI Team Lead → DevOps & Architecture Engineer → AI Research Engineer" vs "Hrud.ai Internship" in Achievements — owner to give stage dates or pick one title.
 - [ ] **Section-label design:** choose `line` or `pill` (item 50), then set `SECTION_LABEL_STYLE`.
 - [ ] **Work Experience redesign, "The Zoom" (planned 2026-10-21; a first build on 2026-10-22 was reverted at the owner's request):** replace the Role & Growth tab with one zoom-out experience (a feature → a product → the team's work → the platform → across products; the job titles revealed last). Full plan and owner questions: [§17](#17-work-experience-redesign--the-zoom-plan).
-- [ ] **Visitor analytics (researched 2026-10-20, not installed):** recommendation — Umami Cloud free (100K events/month, 6-month history, custom events for resume open/download, contact sent, Hire Me, case-study opens, LinkedIn/GitHub clicks; `?ref=<company>` links per job application) and/or Vercel Web Analytics (free 50K events/month, 1-month history, page views only on Hobby). Both cookieless, no visitor login, no consent banner. Not identifying individuals is by design; reverse-IP "company" tools are not recommended. Owner to choose; Umami needs the owner's free account + site ID, Vercel needs **Enable** in the dashboard + `@vercel/analytics`.
+- [x] **Visitor analytics:** Google Tag Manager (`GTM-TL89NBZ2`) → GA4, events in `src/lib/analytics.ts`. The Umami / Vercel Analytics idea was not used.
 - [x] **Deployed** on Vercel (https://soligepullaiah.vercel.app/); URL added to README and SEO tags.
 - [x] Live URL added to `Resume-pullaiah.md`. [ ] Still to add it to the resume PDF (owner).
 - [x] **Resume download:** PDF in `public/` + modal with Download (nav, About, Contact) — done (item 32).
 - [x] **Contact delivery — Approach 4** built (2026-10-16) and **live**: the owner set `RESEND_API_KEY` + `CONTACT_TO` (pulipavan696@gmail.com, the Resend account email) in Vercel and a real test message arrived — see §16.17.
 - [x] ~~Contact delivery fallback — Approach 1 (Web3Forms)~~ — not needed, Approach 4 is live.
 - [ ] *(Later, optional)* **SMS notification via Twilio / MSG91 / Fast2SMS** on top of the email flow — steps kept in [`Contact_Form_Plan.md`](Contact_Form_Plan.md) §5.
-- [ ] **Animated mascot** (from the "Make Your Own Mascot" guide): full plan in [`Mascot_Plan.md`](Mascot_Plan.md) — see §16.16.
+- [ ] **Animated mascot:** built on `feature/animated-mascot`, waiting for the owner to merge it into `main` (from the "Make Your Own Mascot" guide): full plan in [`Mascot_Plan.md`](Mascot_Plan.md) — see §16.16.
 - [x] **Growth & Projects at Hrud.ai layout:** Option B (two-tab switch) chosen and built — see §16.15. [ ] Owner still to review the stage wording / dates / role title.
 - [ ] **Vercel project count** for the DevTools Control Center card/visual (owner to supply the number).
 - [x] `README.md` and `portfolio.md` committed and kept up to date.
@@ -408,10 +425,10 @@ Recent commits (newest first, abridged): `529cded` labels → `2865970` backgrou
 
 ### Engineering / quality
 - [ ] **Offline-safe logos:** ~19 tiles + LinkedIn/GitHub still load from CDNs (jsDelivr, simpleicons, huggingface, lobehub). Download into `src/assets/logos/` for reliability.
-- [ ] **Mobile/tablet pass:** verify Hero (portrait vs headline overlap), Three.js gallery touch behaviour, contact cards, modals at ≤ 480 px. (Only narrow desktop windows were checked so far.)
-- [ ] **Accessibility:** alt text review, focus states on cards/modals, `prefers-reduced-motion` for heavy animations, keyboard close for `DetailModal`.
+- [x] **Mobile/tablet pass (2026-12-28):** every section checked for cut-off text at 320, 375, 768, 1024, 1366 and 1920px. [ ] Still worth a look on a real phone.
+- [x] **Accessibility:** focus handling in both windows, keyboard menu, form errors tied to fields, reduced motion (2026-12-28). [ ] A full screen-reader test.
 - [ ] **Performance:** `portrait-smile.png` and `portrait-cutout.png` are large PNGs → export WebP/AVIF; lazy-load below-fold images; check Three.js bundle size (code-split the gallery).
-- [ ] **Typing:** `StackCard` uses `skill: any` and `(PORTFOLIO_DATA as any)`; use the `Skill` type; add `techStack`/`aiTools` types.
+- [x] **Typing:** `StackCard` uses the `Skill` type (2026-12-28); the code passes `tsc --strict`.
 - [ ] Split the ~1200-line `App.tsx` into `sections/*.tsx` components.
 - [ ] Remove dead code/deps: `portrait-cutout.png`, unused `project-*.jpg`/`portrait.jpg`/`scribble.png` if not needed; `three`, `@react-three/fiber`, `@react-three/drei`, `@types/three` (unused since item 42); `express`, `@google/genai`, `dotenv` (the contact backend uses no SDK); rename package from `react-example`.
 - [ ] Fix `components.json` (references nonexistent `src/styles.css`, `@/components/ui`) or delete it; pick one package manager (Bun **or** npm) and track one lockfile.
@@ -422,7 +439,7 @@ Recent commits (newest first, abridged): `529cded` labels → `2865970` backgrou
 - [ ] AI chat assistant "Ask about Pavan" using Gemini/Groq + RAG over resume (uses the already-installed `@google/genai`; needs a server/edge function so the key isn't exposed)
 - [ ] Blog/writing page, certifications page, dedicated project pages with routes
 - [ ] Availability badge driven by data instead of hard-coded text
-- [ ] Analytics (Plausible/Vercel Analytics)
+- [x] Analytics (done with Google Tag Manager + GA4)
 
 ---
 
@@ -511,7 +528,7 @@ Best fits for this portfolio: **command palette**, **bento grid** for About/skil
 | 16.11 Contact Me | ✅ built (SMS delivery limited to the visitor's device; provider-based auto-SMS pending account/keys) |
 | 16.12 Resume PDF / SEO / a11y | ✅ resume modal + PDF, SEO/OG/JSON-LD; ⏳ og:image/favicon/canonical, skip link, focus rings, reduced-motion audit |
 | 16.17 Contact delivery (Approach 4: Vercel function + Resend) | ✅ built (2026-10-16) and **live** — keys set in Vercel, real test message delivered — see [`Contact_Form_Plan.md`](Contact_Form_Plan.md) |
-| 16.16 Animated mascot | ⏳ planned — see [`Mascot_Plan.md`](Mascot_Plan.md) (needs owner decisions) |
+| 16.16 Animated mascot | ✅ built as a hand-drawn SVG ("Byte") on `feature/animated-mascot`; ⏳ not in `main` (owner decides) |
 | 16.15 Growth and Projects at Hrud.ai | ✅ **Option B built (2026-10-11):** two-tab switch "Role & Growth at Hrud.ai" / "Projects at Hrud.ai (7)"; opens on Role & Growth — see §16.15 |
 | Top-right Hire Me | ✅ built |
 

@@ -28,6 +28,23 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
+    <!-- the hero photo is needed right after the splash, so fetch it during the splash,
+         at low priority: the code, styles and splash fonts come first -->
+    <link rel="preload" as="image" type="image/webp" href="/src/assets/portrait-smile.webp" fetchpriority="low" />
+    <!-- font rules are in src/fonts.css -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <style>
+      .js #static { display: none; }
+      #static { max-width: 44rem; margin: 0 auto; padding: 4rem 1.5rem; font: 17px/1.65 system-ui, sans-serif; color: #e8ebf0; }
+      #static h1 { font-size: 2rem; font-weight: 700; line-height: 1.2; color: #fff; }
+      #static h2 { margin-top: 2rem; font-size: 1.25rem; font-weight: 700; color: #fff; }
+      #static p, #static li { margin-top: 0.6rem; }
+      #static a { color: #22d3ee; }
+    </style>
+
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://soligepullaiah.vercel.app/" />
@@ -58,36 +75,72 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Solige Pullaiah",
-        "url": "https://soligepullaiah.vercel.app/",
-        "image": "https://soligepullaiah.vercel.app/og-image.jpg",
-        "alternateName": "Puli Pavan",
-        "jobTitle": "AI Engineer",
-        "description": "AI Engineer and applied researcher working on RAG pipelines, LLM agents, NLP and multimodal systems.",
-        "email": "mailto:pulipavan696@gmail.com",
-        "worksFor": { "@type": "Organization", "name": "Hrud.ai", "url": "https://hrud.ai" },
-        "alumniOf": {
-          "@type": "CollegeOrUniversity",
-          "name": "Vignan's Institute of Information Technology (Autonomous)"
-        },
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Hyderabad",
-          "addressCountry": "IN"
-        },
-        "knowsAbout": [
-          "Machine Learning",
-          "Deep Learning",
-          "Natural Language Processing",
-          "Retrieval-Augmented Generation",
-          "Large Language Models",
-          "AI Agents"
-        ],
-        "sameAs": [
-          "https://www.linkedin.com/in/solige-pullaiah-478462270",
-          "https://github.com/puli-pro",
-          "https://x.com/puli_pullaiah"
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://soligepullaiah.vercel.app/#website",
+            "url": "https://soligepullaiah.vercel.app/",
+            "name": "Solige Pullaiah — AI Portfolio",
+            "inLanguage": "en",
+            "publisher": {
+              "@id": "https://soligepullaiah.vercel.app/#person"
+            }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://soligepullaiah.vercel.app/#page",
+            "url": "https://soligepullaiah.vercel.app/",
+            "name": "Solige Pullaiah — AI Engineer & Applied Researcher",
+            "isPartOf": {
+              "@id": "https://soligepullaiah.vercel.app/#website"
+            },
+            "mainEntity": {
+              "@id": "https://soligepullaiah.vercel.app/#person"
+            }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://soligepullaiah.vercel.app/#person",
+            "name": "Solige Pullaiah",
+            "url": "https://soligepullaiah.vercel.app/",
+            "image": "https://soligepullaiah.vercel.app/og-image.jpg",
+            "alternateName": "Puli Pavan",
+            "jobTitle": "AI Engineer",
+            "description": "AI Engineer and applied researcher working on RAG pipelines, LLM agents, NLP and multimodal systems.",
+            "email": "mailto:pulipavan696@gmail.com",
+            "worksFor": {
+              "@type": "Organization",
+              "name": "Hrud.ai",
+              "url": "https://hrud.ai"
+            },
+            "alumniOf": {
+              "@type": "CollegeOrUniversity",
+              "name": "Vignan's Institute of Information Technology (Autonomous)"
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Hyderabad",
+              "addressCountry": "IN"
+            },
+            "knowsAbout": [
+              "Machine Learning",
+              "Deep Learning",
+              "Natural Language Processing",
+              "Retrieval-Augmented Generation",
+              "Large Language Models",
+              "AI Agents"
+            ],
+            "sameAs": [
+              "https://www.linkedin.com/in/solige-pullaiah-478462270",
+              "https://github.com/puli-pro",
+              "https://x.com/puli_pullaiah"
+            ],
+            "hasOccupation": {
+              "@type": "Occupation",
+              "name": "AI Engineer",
+              "skills": "RAG pipelines, LLM agents, NLP, computer vision, Python, PyTorch, FastAPI, PostgreSQL"
+            }
+          }
         ]
       }
     </script>
@@ -103,7 +156,9 @@
         title="Google Tag Manager"
       ></iframe>
     </noscript>
-    <div id="root"></div>
+    <!-- static-content: vite.static-content.ts writes the page's text from src/data.ts here, for search
+         and AI crawlers (and people) without JavaScript. React replaces it when it starts. -->
+    <div id="root"><!--static-content--></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

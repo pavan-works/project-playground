@@ -84,7 +84,7 @@ export const SoftSkills = () => (
         className="mb-14 flex flex-col items-center text-center"
       >
         <SectionLabel n="08" text="Core Competencies" align="center" />
-        <h2 className="mt-6 bg-gradient-to-b from-white via-white to-white/40 bg-clip-text font-headline text-4xl font-extrabold leading-[0.98] tracking-tight text-transparent md:text-7xl">
+        <h2 className="mt-6 bg-gradient-to-b from-white via-white to-white/40 bg-clip-text font-headline text-[clamp(1.5rem,7.6vw,4.5rem)] font-extrabold leading-[0.98] tracking-tight text-transparent pb-[0.16em]">
           Professional Soft Skills
         </h2>
         <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/95 md:text-lg">
@@ -164,7 +164,7 @@ export const Achievements = () => (
         className="mb-14 flex flex-col items-center text-center"
       >
         <SectionLabel n="07" text="Recognition" align="center" />
-        <h2 className="mt-6 bg-gradient-to-b from-white via-white to-white/40 bg-clip-text font-headline text-4xl font-extrabold leading-[0.98] tracking-tight text-transparent md:text-7xl">
+        <h2 className="mt-6 bg-gradient-to-b from-white via-white to-white/40 bg-clip-text font-headline text-[clamp(1.5rem,7.6vw,4.5rem)] font-extrabold leading-[0.98] tracking-tight text-transparent pb-[0.16em]">
           Achievements
         </h2>
         <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/95 md:text-lg">

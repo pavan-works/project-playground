@@ -1,7 +1,7 @@
 # Animated Mascot — Plan for the Portfolio
 
 > Source: the free guide **"Make Your Own Animated Mascot"** (`D:\Downloads\Make-Your-Own-Mascot.pdf`, 9 pages, by Saksham Gupta, Oct 2026), adapted to this portfolio (`soligepullaiah.vercel.app`: React 19 + Vite + Tailwind 4 + Motion).
-> Status: **planned — not started.** Tracked in `portfolio.md` §16.16.
+> Status: **built (December 2026) on the `feature/animated-mascot` branch, not in `main` yet.** The owner chose a hand-drawn SVG ("Byte") instead of the Avatar Lab export planned below; what it says and when is in [`Mascot_Lines.md`](Mascot_Lines.md). The plan is kept as written. Tracked in `portfolio.md` §16.16.
 > Written: 2026-10-11.
 
 ---

@@ -1,9 +1,9 @@
-import j1 from "./assets/journey-1.jpg";
-import j2 from "./assets/journey-2.jpg";
-import j3 from "./assets/journey-3.jpg";
-import j4 from "./assets/journey-4.jpg";
-import j5 from "./assets/journey-5.jpg";
-import j6 from "./assets/journey-6.jpg";
+import j1 from "./assets/journey-1.webp";
+import j2 from "./assets/journey-2.webp";
+import j3 from "./assets/journey-3.webp";
+import j4 from "./assets/journey-4.webp";
+import j5 from "./assets/journey-5.webp";
+import j6 from "./assets/journey-6.webp";
 
 import logoFlask from "./assets/logos/flask.svg";
 import logoNodejs from "./assets/logos/nodejs.svg";
@@ -681,7 +681,7 @@ export const WORK_PROJECTS: WorkProject[] = [
     ],
     stats: ["2-day delivery"],
     tags: ["Client delivery", "Web"],
-    links: [{ label: "xencomedical.com", href: "http://xencomedical.com/" }],
+    links: [{ label: "xencomedical.com", href: "https://xencomedical.com/" }],
   },
 ];
 

@@ -65,7 +65,7 @@ const StepCard = ({ step, index, lens }: { step: ProcessStep; index: number; len
             </span>
           </div>
 
-          <h3 className="font-headline text-2xl md:text-4xl font-extrabold tracking-tight text-white">
+          <h3 className="font-headline text-2xl max-[359px]:text-[17px] md:text-4xl font-extrabold tracking-tight text-white">
             {step.title}
           </h3>
           <p className="mt-3 max-w-2xl text-sm md:text-base leading-relaxed text-white/95">{step.summary}</p>
@@ -121,7 +121,7 @@ const LoopBanner = () => (
 );
 
 /** Left panel and step cards share these columns, so they line up although they scroll separately. */
-const COLUMNS = "grid w-full gap-14 px-6 md:px-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20";
+const COLUMNS = "grid w-full grid-cols-1 gap-14 px-6 md:px-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20";
 
 export const Process = () => {
   const [lens, setLens] = useState<ProcessLensId>("paper");
@@ -169,7 +169,7 @@ export const Process = () => {
               className="flex flex-col items-center text-center"
             >
               <SectionLabel n="05" text="My Process" align="center" />
-              <h2 className="mt-6 bg-gradient-to-b from-white via-white to-white/40 bg-clip-text font-headline text-4xl font-extrabold leading-[0.98] tracking-tight text-transparent md:text-7xl pin:mt-9 lg:max-xl:text-6xl short:text-6xl">
+              <h2 className="mt-6 bg-gradient-to-b from-white via-white to-white/40 bg-clip-text font-headline text-[clamp(1.5rem,7.6vw,4.5rem)] font-extrabold leading-[0.98] tracking-tight text-transparent pin:mt-9 lg:max-xl:text-6xl short:text-6xl">
                 Idea to Production
               </h2>
               <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/95 md:text-lg pin:mt-3 pin:max-w-4xl pin:text-balance short:mt-2 short:text-base">
@@ -273,7 +273,7 @@ export const Process = () => {
                 <div
                   key={step.id}
                   id={`process-${step.id}`}
-                  className="grid gap-8 scroll-mt-28 pin:scroll-mt-[calc(var(--head)_+_24px)]"
+                  className="grid grid-cols-1 gap-8 scroll-mt-28 pin:scroll-mt-[calc(var(--head)_+_24px)]"
                 >
                   <StepCard step={step} index={i} lens={lens} />
                   {step.id === "survey" && <LoopBanner />}

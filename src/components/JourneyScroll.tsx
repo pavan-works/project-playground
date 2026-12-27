@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   AnimatePresence,
   motion,
+  useInView,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -80,7 +81,7 @@ const LossCurve = ({ progress }: { progress: MotionValue<number> }) => {
 
 /** Scroll only decides *which* photo is up. The rise then plays to the end by itself, so a
  *  visitor who stops anywhere sees one whole photo, never two halves. */
-const Photo = ({ stop, up, still }: { stop: JourneyStop; up: boolean; still: boolean }) => (
+const Photo = ({ stop, up, still, load }: { stop: JourneyStop; up: boolean; still: boolean; load: boolean }) => (
   <motion.div
     className="absolute inset-0"
     initial={false}
@@ -90,6 +91,9 @@ const Photo = ({ stop, up, still }: { stop: JourneyStop; up: boolean; still: boo
     <motion.img
       src={stop.image}
       alt=""
+      width={1024}
+      height={1280}
+      loading={load ? "eager" : "lazy"}
       decoding="async"
       className="h-full w-full object-cover"
       style={{ objectPosition: `50% ${stop.focusY ?? 50}%` }}
@@ -149,6 +153,8 @@ export const JourneyScroll = ({ heading }: { heading: ReactNode }) => {
   const [active, setActive] = useState(0);
   const photo = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLOListElement>(null);
+  // fetch every photo as the section comes near, so none is still loading when its turn comes to rise
+  const near = useInView(photo, { once: true, margin: "1500px 0px" });
 
   // the current stop is the one crossing the middle of the space where the words are read:
   // beside the photo when there are two columns, under it when there is one
@@ -192,7 +198,7 @@ export const JourneyScroll = ({ heading }: { heading: ReactNode }) => {
             className="relative isolate h-[230px] overflow-hidden rounded-3xl border border-white/10 bg-[var(--bg)] md:h-[min(calc(100vh-8rem),680px)] md:rounded-[2rem] pin:h-[calc(100svh_-_var(--head)_-_2.25rem)]"
           >
             {JOURNEY.map((stop, i) => (
-              <Photo key={stop.id} stop={stop} up={i <= active} still={!!reduce} />
+              <Photo key={stop.id} stop={stop} up={i <= active} still={!!reduce} load={near} />
             ))}
 
             <div className="pointer-events-none absolute inset-0 z-20">

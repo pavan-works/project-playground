@@ -19,6 +19,13 @@ const EMAIL = "pulipavan696@gmail.com";
 
 type Fields = { first: string; last: string; reach: string; message: string; ok: boolean };
 type Errors = Partial<Record<keyof Fields, string>>;
+const FIELD_IDS: Record<keyof Fields, string> = {
+  first: "c-first",
+  last: "c-last",
+  reach: "c-reach",
+  message: "c-msg",
+  ok: "c-ok",
+};
 type Status = "idle" | "sending" | "sent" | "error";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -53,7 +60,11 @@ const Field = ({
     >
       {label}
     </label>
-    {error && <p className="mt-1.5 text-xs text-rose-300">{error}</p>}
+    {error && (
+      <p id={`${id}-err`} className="mt-1.5 text-xs text-rose-300">
+        {error}
+      </p>
+    )}
   </div>
 );
 
@@ -67,9 +78,10 @@ export const ContactForm = () => {
   const [serverError, setServerError] = useState("");
   const [copied, setCopied] = useState(false);
   const [company, setCompany] = useState(""); // honeypot: hidden from people, bots fill it in
-  const startedAt = useRef(Date.now());
+  const startedAt = useRef(performance.now());
 
   const set = <K extends keyof Fields>(k: K, v: Fields[K]) => {
+    if (status === "sent") setStatus("idle"); // editing again starts a new message
     setF((p) => ({ ...p, [k]: v }));
     setErrors((p) => ({ ...p, [k]: undefined }));
   };
@@ -91,12 +103,21 @@ export const ContactForm = () => {
     return e;
   };
 
+  /** Take people straight to the field that needs fixing. */
+  const focusFirstError = (e: Errors) => {
+    const first = (["first", "last", "reach", "message", "ok"] as const).find((k) => e[k]);
+    if (first) document.getElementById(FIELD_IDS[first])?.focus();
+  };
+
   const onSubmit = async (ev: FormEvent) => {
     ev.preventDefault();
-    if (status === "sending") return;
+    if (status === "sending" || status === "sent") return;
     const e = validate();
     setErrors(e);
-    if (Object.keys(e).length) return;
+    if (Object.keys(e).length) {
+      focusFirstError(e);
+      return;
+    }
 
     setStatus("sending");
     setServerError("");
@@ -111,7 +132,8 @@ export const ContactForm = () => {
           message: f.message,
           consent: f.ok,
           company,
-          startedAt: startedAt.current,
+          // time spent, not a clock time: a visitor's clock can be wrong
+          elapsedMs: Math.round(performance.now() - startedAt.current),
         }),
         signal: AbortSignal.timeout(15_000),
       });
@@ -145,7 +167,7 @@ export const ContactForm = () => {
     setErrors({});
     setServerError("");
     setStatus("idle");
-    startedAt.current = Date.now();
+    startedAt.current = performance.now();
   };
 
   const copy = async () => {
@@ -159,7 +181,7 @@ export const ContactForm = () => {
   };
 
   return (
-    <div className="relative mt-16 grid gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+    <div className="relative mt-16 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
       {/* direct channels */}
       <motion.aside
         initial={{ opacity: 0, y: 30 }}
@@ -185,7 +207,7 @@ export const ContactForm = () => {
           <b className="text-white">{CONTACT_PHONE.display}</b>.
         </p>
 
-        <div className="mt-6 grid gap-3">
+        <div className="mt-6 grid grid-cols-1 gap-3">
           <a
             href={`sms:${CONTACT_PHONE.e164}`}
             className="group flex items-center gap-3 rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 transition-all hover:-translate-y-0.5 hover:border-[var(--gold)]/60 hover:bg-white/[0.1]"
@@ -263,16 +285,20 @@ export const ContactForm = () => {
               className={inputCls}
               placeholder=" "
               autoComplete="given-name"
+              aria-invalid={!!errors.first}
+              aria-describedby={errors.first ? "c-first-err" : undefined}
               value={f.first}
               onChange={(e) => set("first", e.target.value)}
             />
           </Field>
-          <Field id="c-last" label="Last name">
+          <Field id="c-last" label="Last name" error={errors.last}>
             <input
               id="c-last"
               className={inputCls}
               placeholder=" "
               autoComplete="family-name"
+              aria-invalid={!!errors.last}
+              aria-describedby={errors.last ? "c-last-err" : undefined}
               value={f.last}
               onChange={(e) => set("last", e.target.value)}
             />
@@ -284,6 +310,8 @@ export const ContactForm = () => {
                 className={inputCls}
                 placeholder=" "
                 autoComplete="email"
+              aria-invalid={!!errors.reach}
+              aria-describedby={errors.reach ? "c-reach-err" : undefined}
                 value={f.reach}
                 onChange={(e) => set("reach", e.target.value)}
               />
@@ -297,6 +325,8 @@ export const ContactForm = () => {
                 maxLength={MAX_MESSAGE}
                 className={`${inputCls} resize-none`}
                 placeholder=" "
+              aria-invalid={!!errors.message}
+              aria-describedby={errors.message ? "c-msg-err" : undefined}
                 value={f.message}
                 onChange={(e) => set("message", e.target.value)}
               />
@@ -309,24 +339,29 @@ export const ContactForm = () => {
 
         <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm text-white/90">
           <input
+            id="c-ok"
             type="checkbox"
+            aria-invalid={!!errors.ok}
+            aria-describedby={errors.ok ? "c-ok-err" : undefined}
             checked={f.ok}
             onChange={(e) => set("ok", e.target.checked)}
-            className="mt-1 h-4 w-4 accent-[var(--gold)]"
+            className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--gold)]"
           />
           I give permission to be contacted back using the details above.
         </label>
-        {errors.ok && <p className="mt-1.5 text-xs text-rose-300">{errors.ok}</p>}
+        {errors.ok && <p id="c-ok-err" className="mt-1.5 text-xs text-rose-300">{errors.ok}</p>}
 
         <div className="mt-6 flex flex-wrap items-center gap-4">
           <button
             type="submit"
-            disabled={status === "sending"}
-            className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--gold)] px-7 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-black shadow-[0_0_30px_-6px_rgba(34,211,238,0.8)] transition-all hover:-translate-y-0.5 hover:shadow-[0_0_40px_-4px_rgba(34,211,238,1)] disabled:cursor-wait disabled:opacity-70 disabled:hover:translate-y-0"
+            disabled={status === "sending" || status === "sent"}
+            className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--gold)] px-7 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-black shadow-[0_0_30px_-6px_rgba(34,211,238,0.8)] transition-all hover:-translate-y-0.5 hover:shadow-[0_0_40px_-4px_rgba(34,211,238,1)] disabled:cursor-default disabled:opacity-70 disabled:hover:translate-y-0"
           >
-            {status === "sending" ? "Sending…" : "Send message"}
+            {status === "sending" ? "Sending…" : status === "sent" ? "Sent" : "Send message"}
             {status === "sending" ? (
               <Loader2 className="h-4 w-4 animate-spin" />
+            ) : status === "sent" ? (
+              <Check className="h-4 w-4" />
             ) : (
               <Send className="h-4 w-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
             )}

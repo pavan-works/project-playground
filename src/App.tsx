@@ -3,35 +3,19 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
-import { motion, AnimatePresence, MotionConfig, useScroll, useTransform, useSpring } from "motion/react";
+import { motion, AnimatePresence, MotionConfig } from "motion/react";
 import { 
   ArrowUpRight,
-  Menu,
   Github,
-  Twitter,
-  Zap,
-  Cpu,
-  Globe,
-  Code,
   Terminal,
-  Database,
-  Search,
-  Box,
-  Eye,
-  AudioWaveform as Audio,
   FileText,
   ExternalLink,
   X,
   ArrowLeft,
 } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { startTransition, useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { PORTFOLIO_DATA, JOURNEY, JOURNEY_QUOTE, type Project } from "./data";
+import { PORTFOLIO_DATA, JOURNEY, JOURNEY_QUOTE, type Project, type Skill } from "./data";
 import portraitCutout from "./assets/portrait-smile.webp";
 import { AnimatedNav } from "./components/AnimatedNav";
 import { SectionLabel } from "./components/SectionLabel";
@@ -48,7 +32,7 @@ import { track } from "./lib/analytics";
 
 const Hero = () => {
   return (
-    <section id="home" className="relative h-screen flex flex-col items-center justify-center pt-24 pb-8 px-6 md:px-14 overflow-hidden">
+    <section id="home" className="relative h-svh flex flex-col items-center justify-center pt-24 pb-8 px-6 md:px-14 overflow-hidden">
       {/* Ambient glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1100px] h-[1100px] bg-[var(--gold)]/5 rounded-full blur-[160px] pointer-events-none" />
 
@@ -86,6 +70,9 @@ const Hero = () => {
       <motion.img
         src={portraitCutout}
         alt="Solige Pullaiah"
+        width={587}
+        height={766}
+        fetchPriority="high"
         initial={{ y: 40 }}
         animate={{ y: 0 }}
         transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
@@ -166,7 +153,7 @@ const About = () => {
         transition={{ duration: 0.7 }}
         className="lg:col-span-7 relative"
       >
-        <h2 className="text-6xl md:text-8xl font-headline font-bold mb-10 leading-[0.9] tracking-tighter bg-gradient-to-b from-white via-white to-white/40 bg-clip-text text-transparent">
+        <h2 className="text-[14.2vw] sm:text-6xl md:text-8xl font-headline font-bold mb-10 leading-[0.9] tracking-tighter bg-gradient-to-b from-white via-white to-white/40 bg-clip-text text-transparent">
           Engineering the <br />
           <span className="italic font-display font-light">Neural</span> Future
         </h2>
@@ -293,8 +280,8 @@ const Experience = () => {
         >
           Every stop
           <br />
-          shaped
-          <span className="ml-3 font-display italic text-[var(--gold)]">who I am.</span>
+          shaped{" "}
+          <span className="font-display italic text-[var(--gold)]">who I am.</span>
         </motion.h2>
 
         <motion.blockquote
@@ -329,7 +316,7 @@ const Experience = () => {
     </section>
   );
 };
-const StackCard = ({ skill, idx }: { skill: any; idx: number }) => (
+const StackCard = ({ skill, idx }: { skill: Skill; idx: number }) => (
   <motion.div
     initial={{ opacity: 0, y: 24 }}
     whileInView={{ opacity: 1, y: 0 }}
@@ -351,6 +338,9 @@ const StackCard = ({ skill, idx }: { skill: any; idx: number }) => (
           <img
             src={skill.imageUrl}
             alt={skill.name}
+            width={skill.name === "LangChain" ? 250 : 44}
+            height={skill.name === "LangChain" ? 127 : 44}
+            loading="lazy"
             className={`${skill.name === "LangChain" ? "w-full h-auto p-0.5" : "w-10 h-10 md:w-11 md:h-11"} object-contain `}
             referrerPolicy="no-referrer"
           />
@@ -383,7 +373,7 @@ const Expertise = () => {
         <Skillset />
 
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-9 gap-4 md:gap-5 mb-24">
-          {(PORTFOLIO_DATA as any).techStack.map((skill: any, idx: number) => (
+          {PORTFOLIO_DATA.techStack.map((skill, idx) => (
             <StackCard key={skill.id} skill={skill} idx={idx} />
           ))}
         </div>
@@ -400,7 +390,7 @@ const Expertise = () => {
         </motion.div>
 
         <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-9 gap-4 md:gap-5">
-          {(PORTFOLIO_DATA as any).aiTools.map((skill: any, idx: number) => (
+          {PORTFOLIO_DATA.aiTools.map((skill, idx) => (
             <StackCard key={skill.id} skill={skill} idx={idx} />
           ))}
         </div>
@@ -466,7 +456,7 @@ const ProjectCard = ({
           <ArrowUpRight className="w-4 h-4 md:w-5 md:h-5 text-white" />
         </div>
       </div>
-      <div className="relative p-10 md:p-12 pt-6 flex flex-col h-full">
+      <div className="relative p-6 sm:p-10 md:p-12 pt-6 sm:pt-6 md:pt-6 flex flex-col h-full">
         <h3
           className="text-3xl sm:text-4xl md:text-5xl font-headline font-bold tracking-tighter mb-3 leading-none transition-colors duration-500"
         >
@@ -498,11 +488,11 @@ const ProjectCard = ({
           </div>
         )}
         {item.metrics && item.metrics.length > 0 && (
-          <div className="grid grid-cols-3 gap-3 mb-6">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-6 max-[359px]:grid-cols-1">
             {item.metrics.slice(0, 3).map((m) => (
-              <div key={m.label} className="min-w-0 rounded-2xl bg-white/[0.03] border border-white/5 px-3 py-3">
+              <div key={m.label} className="min-w-0 rounded-2xl bg-white/[0.03] border border-white/5 px-2.5 sm:px-3 py-3">
                 <div className="text-sm md:text-base font-headline font-bold break-words" style={{ color: accentVar }}>{m.value}</div>
-                <div className="text-[11px] font-mono uppercase tracking-[0.2em] text-white/90 mt-1">{m.label}</div>
+                <div className="text-[11px] font-mono uppercase tracking-[0.04em] sm:tracking-[0.2em] text-white/90 mt-1">{m.label}</div>
               </div>
             ))}
           </div>
@@ -708,7 +698,7 @@ const DetailModal = ({
                 {item.metrics && item.metrics.length > 0 && (
                   <div>
                     <span className="text-[11px] font-mono text-white/90 tracking-[0.4em] uppercase">Results</span>
-                    <div className="mt-4 grid grid-cols-3 gap-3">
+                    <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                       {item.metrics.map((m) => (
                         <div
                           key={m.label}
@@ -822,7 +812,7 @@ const Works = () => {
       className="mb-24 flex flex-col items-center text-center"
     >
       <SectionLabel n="06" text="Portfolio" align="center" />
-      <h2 className="mt-6 bg-gradient-to-b from-white via-white to-white/40 bg-clip-text font-headline text-4xl font-extrabold leading-[0.98] tracking-tight text-transparent md:text-7xl">
+      <h2 className="mt-6 bg-gradient-to-b from-white via-white to-white/40 bg-clip-text font-headline text-[clamp(1.5rem,7.6vw,4.5rem)] font-extrabold leading-[0.98] tracking-tight text-transparent pb-[0.16em]">
         Selected Works
       </h2>
       <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/95 md:text-lg">
@@ -1006,16 +996,16 @@ const Contact = () => (
         className="w-full"
       >
         <SectionLabel n="09" text="Get In Touch" align="center" className="mb-8" />
-        <h2 className="mb-10 bg-gradient-to-b from-white via-white to-white/40 bg-clip-text font-headline text-4xl font-extrabold leading-[0.98] tracking-tight text-transparent md:text-7xl">
+        <h2 className="mb-10 bg-gradient-to-b from-white via-white to-white/40 bg-clip-text font-headline text-[clamp(1.5rem,7.6vw,4.5rem)] font-extrabold leading-[0.98] tracking-tight text-transparent pb-[0.16em]">
           Let's Build Something
         </h2>
 
-        <div className="flex items-center gap-6 max-w-2xl mx-auto">
-          <span className="hidden sm:block h-px flex-1 bg-gradient-to-r from-transparent to-white/15" />
-          <p className="text-[var(--rv-muted)] text-base md:text-lg leading-relaxed sm:shrink-0 text-center">
+        <div className="mx-auto flex max-w-2xl items-center gap-6 lg:max-w-5xl">
+          <span className="hidden lg:block h-px flex-1 bg-gradient-to-r from-transparent to-white/15" />
+          <p className="text-[var(--rv-muted)] text-base md:text-lg leading-relaxed lg:shrink-0 text-center text-balance">
             Open to AI/ML internships, full-time roles, freelance projects &amp; meaningful collaborations.
           </p>
-          <span className="hidden sm:block h-px flex-1 bg-gradient-to-l from-transparent to-white/15" />
+          <span className="hidden lg:block h-px flex-1 bg-gradient-to-l from-transparent to-white/15" />
         </div>
         <div className="mt-8 flex justify-center">
           <ResumeButton
@@ -1026,7 +1016,7 @@ const Contact = () => (
       </motion.div>
     </div>
 
-    <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div className="relative grid grid-cols-1 lg:grid-cols-3 gap-6">
       {CONTACT_LINKS.map((c, i) => (
         <motion.a
           key={c.label}
@@ -1037,7 +1027,7 @@ const Contact = () => (
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: i * 0.1, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="group relative border border-white/25 bg-white/[0.08] backdrop-blur-sm rounded-2xl px-8 py-6 overflow-hidden transition-all duration-500 hover:border-[var(--gold)]/50 hover:bg-white/[0.12] hover:-translate-y-1.5"
+          className="group relative border border-white/25 bg-white/[0.08] backdrop-blur-sm rounded-2xl px-6 xl:px-8 py-6 overflow-hidden transition-all duration-500 hover:border-[var(--gold)]/50 hover:bg-white/[0.12] hover:-translate-y-1.5"
         >
           {/* Hover glow */}
           <div className="absolute -top-20 -right-20 w-52 h-52 bg-[var(--gold)]/10 rounded-full blur-[80px] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
@@ -1047,12 +1037,21 @@ const Contact = () => (
               <img
                 src={c.logo}
                 alt={c.label}
+                width={56}
+                height={56}
+                loading="lazy"
                 className="w-full h-full object-contain p-1"
                 referrerPolicy="no-referrer"
               />
             </span>
-            <span className="text-base md:text-lg font-headline font-bold tracking-tight text-white group-hover:text-[var(--gold)] transition-colors break-all text-left">
-              {c.value}
+            <span className="min-w-0 text-[15px] sm:text-lg lg:text-base 2xl:text-lg font-headline font-bold tracking-tight text-white group-hover:text-[var(--gold)] transition-colors break-words text-left">
+              {/* if the address must wrap, wrap it before the @ */}
+              {c.value.split(/(?=@)/).map((part, i) => (
+                <span key={part}>
+                  {i > 0 && <wbr />}
+                  {part}
+                </span>
+              ))}
             </span>
             <ArrowUpRight className="ml-auto w-4 h-4 shrink-0 text-white/90 group-hover:text-[var(--gold)] group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300" />
           </div>
@@ -1085,19 +1084,21 @@ const Footer = () => (
         <p className="text-[var(--gold-light)] text-base font-display italic">Thank you for visiting my portfolio ✦</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-24">
+      <div className="grid grid-cols-2 gap-12 sm:gap-24">
         <div className="flex flex-col gap-6">
           <span className="text-[11px] font-mono text-white/95 tracking-widest uppercase">Navigation</span>
-          <div className="flex flex-col gap-4 text-sm font-mono tracking-widest uppercase text-white/92">
+          <div className="flex flex-col gap-2 text-sm font-mono tracking-widest uppercase text-white/92 [&>a]:py-1">
             <a href="#home" className="hover:text-[var(--gold)] transition-colors">Home</a>
             <a href="#about" className="hover:text-[var(--gold)] transition-colors">About</a>
+            <a href="#experience" className="hover:text-[var(--gold)] transition-colors">Experience</a>
             <a href="#expertise" className="hover:text-[var(--gold)] transition-colors">Expertise</a>
             <a href="#works" className="hover:text-[var(--gold)] transition-colors">Works</a>
+            <a href="#contact" className="hover:text-[var(--gold)] transition-colors">Contact</a>
           </div>
         </div>
         <div className="flex flex-col gap-6">
           <span className="text-[11px] font-mono text-white/95 tracking-widest uppercase">Connect</span>
-          <div className="flex flex-col gap-4 text-sm font-mono tracking-widest uppercase text-white/92">
+          <div className="flex flex-col gap-2 text-sm font-mono tracking-widest uppercase text-white/92 [&>a]:py-1">
             <a href="https://www.linkedin.com/in/solige-pullaiah-478462270" target="_blank" rel="noreferrer" className="hover:text-[var(--gold)] transition-colors">LinkedIn</a>
             <a href="https://x.com/puli_pullaiah" target="_blank" rel="noreferrer" className="hover:text-[var(--gold)] transition-colors">Twitter</a>
             <a href="https://github.com/puli-pro" target="_blank" rel="noreferrer" className="hover:text-[var(--gold)] transition-colors">Github</a>
@@ -1121,20 +1122,29 @@ export default function PortfolioLanding() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 2000);
+    const timer = setTimeout(() => startTransition(() => setLoading(false)), 2000);
     return () => clearTimeout(timer);
   }, []);
 
+  // The sections mount after the splash, too late for the browser's own jump to /#contact,
+  // so go there once they exist.
+  useEffect(() => {
+    if (loading || window.location.hash.length < 2) return;
+    document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView({ behavior: "instant" });
+  }, [loading]);
+
   if (loading) {
     return (
+      <MotionConfig reducedMotion="user">
       <div className="fixed inset-0 bg-[var(--bg)] flex flex-col items-center justify-center z-[100] overflow-hidden px-4">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[900px] h-[900px] bg-[var(--gold)]/5 rounded-full blur-[140px] pointer-events-none" />
 
-        {/* Port f olio lockup */}
+        {/* Port f olio lockup: the words slide in already visible, so there is something to see (and for
+            PageSpeed to time) from the first frame */}
         <div className="relative flex items-center justify-center h-[220px] md:h-[380px] w-full max-w-[1400px]">
           <motion.h1
-            initial={{ opacity: 0, x: -60 }}
-            animate={{ opacity: 1, x: 0 }}
+            initial={{ x: -60 }}
+            animate={{ x: 0 }}
             transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
             className="text-[90px] md:text-[280px] font-display italic font-black text-white leading-none tracking-tighter absolute left-1/2 -translate-x-full -translate-y-[18%]"
           >
@@ -1149,8 +1159,8 @@ export default function PortfolioLanding() {
             f
           </motion.span>
           <motion.h1
-            initial={{ opacity: 0, x: 60 }}
-            animate={{ opacity: 1, x: 0 }}
+            initial={{ x: 60 }}
+            animate={{ x: 0 }}
             transition={{ duration: 1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="text-[90px] md:text-[280px] font-display italic font-black text-white leading-none tracking-tighter absolute left-1/2 translate-x-0 translate-y-[52%]"
           >
@@ -1186,6 +1196,7 @@ export default function PortfolioLanding() {
           </div>
         </motion.div>
       </div>
+      </MotionConfig>
     );
   }
 

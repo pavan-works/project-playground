@@ -131,4 +131,6 @@ Visitors can contact the owner from any device using the method they prefer. The
 
 - **Autofill styling:** autofilled fields showed the browser's light background; fixed with `.contact-input:-webkit-autofill` / `:autofill` in `src/index.css` (dark fill + white text).
 - **Resend domain:** not needed. Without a verified domain Resend only delivers to the account owner's own email, which is exactly this use. `soligepullaiah.vercel.app` cannot be verified (Vercel owns its DNS); a custom domain would only matter for a custom sender address or emailing visitors back.
+- **Timing check (2026-12-28):** the page now sends `elapsedMs` (time spent) instead of `startedAt` (clock time). A visitor with a wrong clock, or a tab open for more than 24 hours, used to be rejected as a bot. `api/contact.ts` still accepts `startedAt` from pages loaded earlier.
+- **Form behaviour (2026-12-28):** focus jumps to the first field with an error, errors are announced with their field, and the button locks as "Sent" until the visitor edits the form.
 - **Key hygiene:** keep the key only in Vercel; prefer a **Sending access** key over Full access.

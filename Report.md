@@ -9,7 +9,7 @@
 | **Live site** | Serves the same build (JS bundle `index-Blxf3qIU.js`) |
 | **Labels used** | **Confirmed**: checked directly. **Risk**: likely problem, not proven. **Recommendation**: opinion or best practice. |
 
-## Progress since this audit (updated 2026-10-20)
+## Progress since this audit (updated 2026-12-28)
 
 The audit below is kept as written on 11 October. Since then:
 
@@ -22,6 +22,9 @@ The audit below is kept as written on 11 October. Since then:
 - `og:image`, favicon set, focus-visible rings, skip link, reduced-motion support, dialog semantics on the project view.
 - Contact form now really delivers (Vercel function + Resend), with honest sent / error states.
 - Background layers no longer sit on top of text.
+- 2026-12-28: cut-off links on the Hrud.ai project cards, phone headings, `/#section` links, keyboard use of the menu and resume window, contact-form timing check, `robots.txt` / `sitemap.xml`, 7 vulnerable packages. Details: `portfolio.md` §10, item 53.
+- Visitor analytics through Google Tag Manager.
+- Location: the resume now says Hyderabad, like the site; the old PDF link redirects to the current resume.
 
 **Kept by the owner's choice**
 - The 2-second "Portfolio" loading screen.
@@ -29,7 +32,7 @@ The audit below is kept as written on 11 October. Since then:
 **Still open** (see `portfolio.md` §11)
 - Project descriptions vs repo code (critical), LaMaTEPP screenshot link / "Estimated", SyncVerse baseline.
 - "15+ systems shipped", "∞ Curiosity", "neural artifacts…" subtitle, "neural rights" footer, loader tagline.
-- Conflicting Hrud.ai titles; resume says Visakhapatnam, site says Hyderabad.
+- Conflicting Hrud.ai titles; SyncVerse is "under review" on the site but not in the resume.
 - GitHub profile and repo READMEs; unused dependencies; six fonts; no tests/CI.
 
 ## Executive summary
@@ -449,7 +452,7 @@ Each showcase repo's README should have, in this order:
 - [ ] Hero: name + value proposition + Email / Resume / GitHub buttons
 - [ ] One consistent Hrud.ai title timeline; one location everywhere (Appendix C)
 - [ ] Remove "Worked with," "15+," "∞," the fake code block, the visitor image upload, the splash screen, the "neural" copy
-- [ ] Fix the gallery wheel and arrow-key hijacking
+- [x] Fix the gallery wheel and arrow-key hijacking (gallery replaced)
 - [ ] GitHub bio, profile README, pin the showcase repos, rename or hide `Multi-agents`
 - [ ] Check `rag_chat` as a possible showcase project
 - [ ] Prepare answers for the interview questions in Appendix A
@@ -457,6 +460,6 @@ Each showcase repo's README should have, in this order:
 - [ ] Align site skills with the resume; fill or remove empty skill rows
 - [ ] Reorder sections; cut or merge Journey, Process and Soft Skills
 - [ ] Real contact path; show your phone number once at most
-- [ ] Lazy-load three.js; compress the portrait; add og:image and a favicon
-- [ ] Accessibility: focus styles, reduced motion, dialog semantics
+- [x] Lazy-load three.js (removed from the page); compress the portrait; add og:image and a favicon
+- [x] Accessibility: focus styles, reduced motion, dialog semantics
 - [ ] Repo cleanup: dead dependencies, strict TypeScript, split `App.tsx`, remove scraped and third-party files

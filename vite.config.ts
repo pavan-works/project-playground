@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig, loadEnv, type Plugin} from 'vite';
+import {staticContent} from './vite.static-content';
 
 // Serves the Vercel function api/contact.ts during `npm run dev`, so the contact form
 // can be tested locally. Keys come from .env.local (git-ignored); in production Vercel
@@ -45,7 +46,7 @@ const devContactApi = (env: Record<string, string>): Plugin => ({
 export default defineConfig(({mode}) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
-    plugins: [react(), tailwindcss(), devContactApi(env)],
+    plugins: [react(), tailwindcss(), devContactApi(env), staticContent()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

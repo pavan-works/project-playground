@@ -25,7 +25,7 @@ Live editor: [AI Studio project](https://ai.studio/apps/6a11c31a-ba6a-49e2-b5f5-
 
 ## Overview
 
-This repository (`project-playground`) contains a **React 19 + TypeScript + Vite** single-page application. It renders one scrollable landing page (`PortfolioLanding` in [src/App.tsx](src/App.tsx)) composed of stitched-together sections — a hero, an about/profile block, a career "journey" timeline with a 3D-ish infinite image gallery, a tech-stack/tools grid, a projects & research-papers showcase with detail modals, a code-snippet flourish, and a contact section — all wrapped in a custom animated navigation bar.
+This repository (`project-playground`) contains a **React 19 + TypeScript + Vite** single-page application. It renders one scrollable landing page (`PortfolioLanding` in [src/App.tsx](src/App.tsx)) composed of stitched-together sections — a hero, an about/profile block, a career "journey" whose photo and heading stay in place while the stops scroll, a tech-stack/tools grid, a projects & research-papers showcase with detail modals, a code-snippet flourish, and a contact section — all wrapped in a custom animated navigation bar.
 
 The app was originally scaffolded via **Google AI Studio** (see [metadata.json](metadata.json) and [README's original AI Studio instructions](#configuration-notes)) and is also connected to **[Lovable](https://lovable.dev)** for git-synced visual editing (see [AGENTS.md](AGENTS.md)).
 
@@ -54,6 +54,10 @@ project-playground/
 ├── package.json                  # Scripts & dependencies
 ├── vite.config.ts                # Vite + Tailwind + React config (+ dev-only /api/contact route)
 ├── api/contact.ts                # Vercel serverless function: contact form → email via Resend
+├── vite.static-content.ts        # Build step: writes the page text into index.html for crawlers without JavaScript
+├── vercel.json                   # Vercel: old resume link redirect, security headers, long caching for /assets
+├── Launch_Checklist.md           # Search Console, analytics, backlinks: what is done and what the owner must do
+├── public/                       # Resume PDF, favicons, og-image, robots.txt, sitemap.xml
 ├── tsconfig.json                 # TypeScript config
 ├── components.json               # shadcn/ui-style component config
 ├── .env.example                  # Env template (contact form: RESEND_API_KEY, CONTACT_TO, CONTACT_FROM; legacy Gemini/App URL)
@@ -62,7 +66,7 @@ project-playground/
 ├── portfolio.md                  # Consolidated master doc: what is built, pending work, how-tos
 ├── Report.md                     # Recruiter-style audit of the site (2026-10-11) + progress update
 ├── Contact_Form_Plan.md          # Contact delivery plan (Vercel function + Resend) — live
-├── Mascot_Plan.md                # Animated mascot plan — not started
+├── Mascot_Plan.md                # Animated mascot plan (built on the `feature/animated-mascot` branch, not in `main`)
 ├── Resume-pullaiah.md            # Resume reference material
 ├── Ravindra_portfolio.md         # Additional portfolio reference notes
 ├── 21st_dev.md                   # 21st.dev research: chosen components/themes/icons, rejected list, secure API-key use, link collection
@@ -86,6 +90,7 @@ project-playground/
 │   ├── hooks/
 │   │   └── use-mobile.tsx         # Responsive/viewport detection hook
 │   ├── lib/
+│   │   ├── analytics.ts           # Visitor events → Google Tag Manager → GA4
 │   │   ├── error-capture.ts       # Runtime error capture utility
 │   │   ├── error-page.ts          # Fallback error UI
 │   │   └── lovable-error-reporting.ts  # Error reporting hook for the Lovable platform
@@ -100,7 +105,7 @@ project-playground/
 The page (`PortfolioLanding` in [src/App.tsx](src/App.tsx)) renders, top to bottom:
 
 1. **Loading screen** — an animated "Portfolio" logo/title reveal with the name, shown for ~2 seconds on load (kept by owner request).
-2. **`AnimatedNav`** — floating pill navigation that collapses on scroll, plus a **Hire Me** button fixed at the top right (links to `#contact`; on phones it appears once the menu collapses).
+2. **`AnimatedNav`** — floating pill navigation that collapses on scroll into a menu button (works by keyboard too), plus a **Hire Me** button fixed at the top right (links to `#contact`; on phones it appears once the menu collapses).
 3. **`Hero`** (`#home`) — full-height intro with a large "AI Engineer & Applied Researcher" headline behind the smiling portrait (on landscape screens "& Applied" and "Researcher" sit either side of the head; the second line is outlined on every screen size), location, and a bottom row **"Worked at** Hrud.ai · CodeForces" / **"Built with** OpenAI · Hugging Face · Supabase".
 4. **`About`** (`#about`) — profile summary, key stats, an "Identity" panel and 4 focus-area cards (RAG & Retrieval, Agentic Systems, Applied Research, Production ML).
 5. **`WorkExperience`** (`#experience`) — "Shipped at Hrud.ai": the AI Engineer role card, seven project cards (DevTools Control Center first, Job Galaxy, NCPL chatbot, Career Advisor Bot, NTRview Log, Pulse Celebrations v2, Xencomedical), each with an **animated visual**, plus a CodeForces strip.
@@ -154,7 +159,8 @@ Defined in [package.json](package.json):
 
 | Script | Description |
 |---|---|
-| `dev` | Starts Vite dev server on port `3000`, bound to `0.0.0.0` |
+| `dev` | Starts Vite dev server on port `3000`, reachable from this computer only |
+| `dev:phone` | Same, but open to your Wi-Fi network (`0.0.0.0`) so you can test on a phone. Use it on a network you trust |
 | `build` | Production build (`vite build`) |
 | `build:dev` | Build in development mode |
 | `preview` | Preview a production build locally |
@@ -169,6 +175,8 @@ Defined in [package.json](package.json):
   - `GEMINI_API_KEY` — used for calls to the Gemini API via `@google/genai`, if/when server-side AI features are added.
   - `APP_URL` — the hosted URL of the app, auto-injected by AI Studio's Cloud Run deployment.
   - `RESEND_API_KEY`, `CONTACT_TO`, optional `CONTACT_FROM` — used by the contact form's serverless function. Set them in **Vercel → Project → Settings → Environment Variables**; for local testing put them in `.env.local` (git-ignored) and `npm run dev` serves `/api/contact` too. Without them the form shows a clear "not set up yet" error plus the direct-contact links.
+- **Links to a section** (`/#contact`, `/#works` …): the page mounts after the 2-second splash, so `PortfolioLanding` does the jump itself once the sections exist.
+- **Two lockfiles:** `package-lock.json` (npm) and `bun.lock` (Bun) are both tracked. Security updates of 2026-12-28 are in `package-lock.json` only; run `bun install` / `bun update vite` before using Bun.
 - **Styling/theme:** Tailwind CSS 4 is configured through the Vite plugin (no separate `tailwind.config.js`); design tokens (colors like `--gold`, `--indigo`, `--emerald`, `--bg`, `--rv-muted`, `--rv-card`, fonts) are defined as CSS custom properties in [src/index.css](src/index.css) and consumed throughout [src/App.tsx](src/App.tsx).
 
 ## Deployment & Integrations
@@ -176,7 +184,9 @@ Defined in [package.json](package.json):
 - **Google AI Studio** — the project was created/managed there; `metadata.json` declares the app name/description and enables `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API`.
 - **Lovable** — the repository is connected to [Lovable](https://lovable.dev) for visual/AI-assisted editing that syncs via git. Per [AGENTS.md](AGENTS.md): **avoid force-pushing or rewriting published history** on the connected branch, since that can break the sync and lose project history on Lovable's side. Related error-reporting integration lives in [src/lib/lovable-error-reporting.ts](src/lib/lovable-error-reporting.ts).
 - **Contact form delivery** — live since 2026-10-16: `RESEND_API_KEY` and `CONTACT_TO` are set in Vercel and a real test message was delivered.
-- **Analytics (planned, not installed yet)** — researched on 2026-10-20: Vercel Web Analytics (free 50K events/month, 1-month history, no custom events on Hobby) and Umami Cloud (free 100K events/month, 6-month history, custom events and `?ref=`/UTM links). Both are cookieless and need no visitor login; awaiting the owner's choice. See `portfolio.md` §11.
+- **Analytics** — Google Tag Manager (`GTM-TL89NBZ2` in [index.html](index.html)) forwards the events in [src/lib/analytics.ts](src/lib/analytics.ts) (resume open/download, contact sent, Hire Me, case studies, social links) to GA4. The site's own events carry no names, emails or message text; see [Launch_Checklist.md](Launch_Checklist.md) step 2 for a Google setting to turn off.
+- **Text for crawlers** — React draws the page, so [vite.static-content.ts](vite.static-content.ts) also writes the main facts from `src/data.ts` into the HTML. React replaces it at start; visitors never see it.
+- **SEO files** — [public/robots.txt](public/robots.txt) and [public/sitemap.xml](public/sitemap.xml). [vercel.json](vercel.json) sends the old `/Solige_Pullaiah_Resume_AI.pdf` link to the current resume.
 
 ## Design Assets
 
@@ -190,5 +200,5 @@ To personalize or update the portfolio:
 2. **Images** → add/replace files in [src/assets/](src/assets/) and update the corresponding `import`s in `data.ts` / `App.tsx`.
 3. **Section layout, copy, or styling** → edit the relevant section component in [src/App.tsx](src/App.tsx) (e.g. `Hero`, `About`, `Contact`) or the shared color/typography tokens in [src/index.css](src/index.css).
 4. **Navigation** → edit [src/components/AnimatedNav.tsx](src/components/AnimatedNav.tsx).
-4. **Section labels** (numbering / line vs pill design) → edit [src/components/SectionLabel.tsx](src/components/SectionLabel.tsx) and the `<SectionLabel n=… text=… />` calls in each section.
-5. **Journey photo panel** → edit [src/components/JourneyScroll.tsx](src/components/JourneyScroll.tsx).
+5. **Section labels** (numbering / line vs pill design) → edit [src/components/SectionLabel.tsx](src/components/SectionLabel.tsx) and the `<SectionLabel n=… text=… />` calls in each section.
+6. **Journey photo panel** → edit [src/components/JourneyScroll.tsx](src/components/JourneyScroll.tsx).

@@ -82,39 +82,31 @@ export function AnimatedNav() {
     lastScrollY.current = latest;
   });
 
-  const handleNavClick = (e: React.MouseEvent) => {
-    if (!isExpanded) {
-      e.preventDefault();
-      setExpanded(true);
-    }
-  };
-
   return (
     <div className="fixed top-6 left-0 w-full z-[70] flex justify-center px-6 pointer-events-none">
       <motion.nav
         variants={containerVariants}
         initial="expanded"
         animate={isExpanded ? "expanded" : "collapsed"}
-        onClick={handleNavClick}
+        aria-label="Main"
         className="pointer-events-auto relative flex items-center gap-1 h-14 overflow-hidden rounded-full border border-white/25 bg-black/85 backdrop-blur-xl px-2 max-w-full shadow-[0_20px_60px_rgba(0,0,0,0.6)]"
-        style={{ cursor: isExpanded ? "default" : "pointer" }}
       >
         <motion.a
           href="#home"
+          aria-label="Back to top"
           variants={logoVariants}
-          onClick={(e) => e.stopPropagation()}
+          inert={!isExpanded}
           className="shrink-0 w-10 h-10 rounded-full bg-white flex items-center justify-center"
         >
           <span className="text-black font-headline font-bold text-[11px]">SP</span>
         </motion.a>
 
-        <div className="flex items-center gap-1 pr-2">
+        <div className="flex items-center gap-1 pr-2" inert={!isExpanded}>
           {navItems.map((item) => (
             <motion.a
               key={item.name}
               href={item.href}
               variants={itemVariants}
-              onClick={(e) => e.stopPropagation()}
               className={`whitespace-nowrap text-[10.5px] md:text-xs font-mono font-medium uppercase tracking-[0.06em] md:tracking-[0.2em] text-white/90 hover:text-[var(--gold)] transition-colors px-1.5 md:px-3 py-2 ${item.name === "Home" ? "hidden md:inline-block" : ""}`}
             >
               {item.name}
@@ -122,13 +114,23 @@ export function AnimatedNav() {
           ))}
         </div>
 
-        <motion.div
+        <motion.button
+          type="button"
+          aria-label="Open menu"
+          aria-expanded={isExpanded}
           variants={collapsedIconVariants}
-          className="absolute inset-0 flex items-center justify-center"
-          style={{ pointerEvents: isExpanded ? "none" : "auto" }}
+          inert={isExpanded}
+          onClick={(e) => {
+            const byKeyboard = e.detail === 0;
+            const nav = e.currentTarget.parentElement;
+            setExpanded(true);
+            // the button is gone once the menu is open: hand keyboard focus to the first link
+            if (byKeyboard) requestAnimationFrame(() => nav?.querySelector("a")?.focus({ preventScroll: true }));
+          }}
+          className="absolute inset-0 flex cursor-pointer items-center justify-center rounded-full focus-visible:-outline-offset-4"
         >
           <Menu className="w-5 h-5 text-white" />
-        </motion.div>
+        </motion.button>
       </motion.nav>
 
       {/* Resume + Hire Me — top right on tablet/desktop. */}
@@ -152,9 +154,8 @@ export function AnimatedNav() {
         initial={false}
         animate={{ y: showMobileActions ? 0 : 90, opacity: showMobileActions ? 1 : 0 }}
         transition={{ type: "spring", damping: 24, stiffness: 260 }}
-        style={{ pointerEvents: showMobileActions ? "auto" : "none" }}
-        className="fixed bottom-4 left-1/2 z-[70] flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/25 bg-black/85 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.6)] backdrop-blur-xl md:hidden"
-        aria-hidden={!showMobileActions}
+        inert={!showMobileActions}
+        className="fixed bottom-4 left-1/2 z-[70] pointer-events-auto flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/25 bg-black/85 p-1.5 shadow-[0_12px_40px_rgba(0,0,0,0.6)] backdrop-blur-xl md:hidden"
       >
         <ResumeButton
           label="Resume"
