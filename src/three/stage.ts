@@ -156,6 +156,12 @@ class View {
     wake();
   }
 
+  /** Lets the graphics card build its programs in the background, so the page never freezes for the first frame. */
+  async prepare(r: WebGLRenderer) {
+    this.box.update(this.box.still); // the parts hidden at the start need their programs too
+    await r.compileAsync(this.scene, this.camera);
+  }
+
   /** Draws one frame; returns false when there was nothing to do. */
   draw(r: WebGLRenderer, now: number): boolean {
     if (!this.size.w || (this.still && this.drawn)) return false;
@@ -243,8 +249,9 @@ export async function mountScene(
   getRenderer();
   // the labels are painted into textures once, so their fonts must be there first
   await Promise.allSettled([document.fonts.load("700 40px Syne"), document.fonts.load("600 40px Inter")]);
-  getRenderer();
+  const r = getRenderer();
   const view = new View(kind, canvas, opts.still, opts.onReady, opts.onLost);
+  await view.prepare(r);
   views.add(view);
   wake();
   return () => view.dispose();

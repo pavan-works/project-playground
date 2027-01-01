@@ -87,7 +87,8 @@ project-playground/
 │   │   ├── WorkExperience.tsx     # Hrud.ai role + project cards (with animated visuals)
 │   │   ├── ProjectVisual.tsx      # 11 animated SVG project visuals (Works + Work Experience)
 │   │   ├── SoftSkillsAchievements.tsx  # Achievements + Professional Soft Skills
-│   │   └── ContactForm.tsx        # Message form -> /api/contact (email via Resend), SMS/WhatsApp fallback
+│   │   ├── ChannelLogo.tsx        # Gmail, WhatsApp, SMS and phone logos for the contact section
+│   │   └── ContactForm.tsx        # Email form -> /api/contact (Resend), or WhatsApp / SMS / call
 │   ├── hooks/
 │   │   └── use-mobile.tsx         # Responsive/viewport detection hook
 │   ├── lib/
@@ -205,4 +206,4 @@ To personalize or update the portfolio:
 4. **Navigation** → edit [src/components/AnimatedNav.tsx](src/components/AnimatedNav.tsx).
 5. **Section labels** (numbering / line vs pill design) → edit [src/components/SectionLabel.tsx](src/components/SectionLabel.tsx) and the `<SectionLabel n=… text=… />` calls in each section.
 6. **Journey photo panel** → edit [src/components/JourneyScroll.tsx](src/components/JourneyScroll.tsx).
-7. **3D project scenes** → one function per project in [src/three/scenes.ts](src/three/scenes.ts), shapes and materials in [kit.ts](src/three/kit.ts), light and camera in [stage.ts](src/three/stage.ts). The flat SVG version in [ProjectVisual.tsx](src/components/ProjectVisual.tsx) shows where WebGL is missing.
+7. **3D project scenes** → one function per project in [src/three/scenes.ts](src/three/scenes.ts), shapes and materials in [kit.ts](src/three/kit.ts), SyncVerse's speaking face and its sentences in [mouth.ts](src/three/mouth.ts), light and camera in [stage.ts](src/three/stage.ts). The flat SVG version in [ProjectVisual.tsx](src/components/ProjectVisual.tsx) shows where WebGL is missing.

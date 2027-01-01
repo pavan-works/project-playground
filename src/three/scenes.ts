@@ -4,10 +4,11 @@
  * (shown to people who prefer reduced motion), and an update for time t in seconds.
  */
 import {
-  BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
+  BufferAttribute, CatmullRomCurve3, Color, DoubleSide, Group, InstancedMesh, Matrix4, Mesh, MeshStandardMaterial,
   Object3D, PlaneGeometry, Quaternion, Shape, SphereGeometry, TubeGeometry, Vector3,
 } from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
+import { Face, LOOP as SPEECH, loudness, SENTENCES, WORDS } from "./mouth";
 import type { VisualKind } from "../components/ProjectVisual";
 import {
   AMBER, ball, box, clamp, cut, CYAN, enamel, glass, glow, GREEN, INK, lamp, lines, matte, mesh, metal, mix, painted, PAPER, print,
@@ -24,6 +25,8 @@ const group = (parent: Object3D, x = 0, y = 0, z = 0) => {
   parent.add(g);
   return g;
 };
+/** A smooth bump: 1 at x = 0, fading out over w. */
+const bell = (x: number, w: number) => Math.exp(-(x / w) * (x / w));
 /** Repeatable "random": the same picture on every visit. */
 const noise = (i: number) => {
   const s = Math.sin(i * 127.1 + 11.7) * 43758.5453;
@@ -35,42 +38,86 @@ const speech = (t: number) => {
   return phrase * clamp(0.5 + 0.34 * Math.sin(t * 9.1) + 0.26 * Math.sin(t * 14.3 + 1) + 0.12 * Math.sin(t * 23));
 };
 
-/* ── Ollama Document Assistant: a page drops into the vector box, neighbours light up, an answer is printed ── */
+/** A sheet of paper that bends: curl 0 is flat, higher values roll it along its height. */
+const sheetOf = (w: number, h: number, paint: (c: CanvasRenderingContext2D, w: number, h: number) => void) => {
+  const g = new PlaneGeometry(w, h, 1, 18);
+  const flat = Float32Array.from(g.attributes.position.array);
+  const map = painted(Math.round(w * 256), Math.round(h * 256), (c, cw, ch) => {
+    c.fillStyle = PAPER;
+    c.fillRect(0, 0, cw, ch);
+    paint(c, cw, ch);
+  });
+  const m = mesh(g, new MeshStandardMaterial({ map, roughness: 0.9, side: DoubleSide }));
+  return {
+    m,
+    bend: (curl: number) => {
+      const p = g.attributes.position as BufferAttribute;
+      for (let i = 0; i < p.count; i++) {
+        const y = flat[i * 3 + 1];
+        const a = y * curl;
+        p.setY(i, Math.abs(curl) < 0.01 ? y : Math.sin(a) / curl);
+        p.setZ(i, Math.abs(curl) < 0.01 ? 0 : (1 - Math.cos(a)) / curl);
+      }
+      p.needsUpdate = true;
+      g.computeVertexNormals();
+    },
+  };
+};
+const inset = (x: number, y: number, w: number, h: number, paint: (c: CanvasRenderingContext2D, w: number, h: number) => void) => (c: CanvasRenderingContext2D, cw: number, ch: number) => {
+  c.save();
+  c.translate(x * cw, y * ch);
+  paint(c, w * cw, h * ch);
+  c.restore();
+};
+
+/* ── Ollama Document Assistant: a page breaks into pieces that become points; a question finds the nearest ones ── */
 const rag: Build = (world) => {
   const paper = matte(PAPER, 0.9);
-  const sheet = (n: number) => {
-    const g = new Group();
-    g.add(box(1.25, 1.62, 0.025, paper, undefined, 0.012), print(1, 1.3, lines(n), [0, 0, 0.016]));
-    return g;
-  };
   const stack = group(world, -3.05, 0, 0.2);
   for (let i = 0; i < 9; i++) {
-    const s = sheet(9);
+    const s = new Group();
+    s.add(box(1.25, 1.62, 0.025, paper, undefined, 0.012), print(1, 1.3, lines(9), [0, 0, 0.016]));
     s.rotation.set(-Math.PI / 2, 0, (noise(i) - 0.5) * 0.24);
     s.position.set((noise(i + 20) - 0.5) * 0.12, 0.03 + i * 0.05, 0);
     stack.add(s);
   }
-  const flyer = sheet(9);
-  world.add(flyer);
+  const flyer = sheetOf(1.25, 1.62, inset(0.1, 0.1, 0.8, 0.8, lines(9)));
+  world.add(flyer.m);
 
   const tank = group(world, 0, 0, 0);
   tank.add(box(2.5, 0.16, 1.9, metal("#5d6873", 0.4), [0, 0.08, 0], 0.06), box(2.3, 2.2, 1.7, glass(), [0, 1.28, 0], 0.08));
   const edge = metal("#8a96a3", 0.3);
   for (const x of [-1.15, 1.15]) for (const z of [-0.85, 0.85]) tank.add(rod(0.025, 2.2, edge, [x, 1.28, z]));
-  const cloud = new InstancedMesh(new SphereGeometry(0.052, 16, 12), matte("#8fa2b8", 0.45), 70);
+
+  const DOTS = 70;
+  const PIECES = 15; // the page is cut 3 × 5; these dots are its pieces
   const spot = (i: number) => new Vector3((noise(i) - 0.5) * 1.95, 0.42 + noise(i + 90) * 1.72, (noise(i + 200) - 0.5) * 1.35);
-  const m4 = new Matrix4();
-  for (let i = 0; i < 70; i++) cloud.setMatrixAt(i, m4.setPosition(spot(i)));
+  const homes = Array.from({ length: DOTS }, (_, i) => spot(i));
+  const cloud = new InstancedMesh(new SphereGeometry(0.052, 16, 12), new MeshStandardMaterial({ color: "#ffffff", roughness: 0.45 }), DOTS);
+  cloud.frustumCulled = false;
   tank.add(cloud);
+  const scraps = Array.from({ length: PIECES }, (_, i) => {
+    const m = box(0.36, 0.27, 0.02, paper, undefined, 0.008);
+    m.add(print(0.28, 0.17, lines(2), [0, 0, 0.012]));
+    world.add(m);
+    return { m, cx: ((i % 3) - 1) * 0.4, cy: (Math.floor(i / 3) - 2) * 0.31 };
+  });
+
   const q = new Vector3(0.1, 1.3, 0.25);
-  const query = ball(0.115, lamp(GREEN), q.toArray() as [number, number, number]);
-  tank.add(query);
+  const query = ball(0.115, lamp(GREEN));
+  const wave = mesh(new SphereGeometry(1, 40, 28), new MeshStandardMaterial({ color: "#000", emissive: GREEN, emissiveIntensity: 0.9, transparent: true, opacity: 0, depthWrite: false }));
+  wave.userData.shadow = false;
+  wave.position.copy(q);
+  tank.add(query, wave);
   const hits = [new Vector3(-0.55, 1.72, 0.35), new Vector3(0.72, 1.62, 0.3), new Vector3(0.3, 0.66, 0.45)].map((p) => {
     const l = lamp(CYAN);
     const dot = ball(0.09, l, p.toArray() as [number, number, number]);
-    const wire = mesh(new TubeGeometry(new CatmullRomCurve3([q, q.clone().lerp(p, 0.5).add(new Vector3(0, 0.05, 0.06)), p]), 20, 0.014, 8), lamp(CYAN));
-    tank.add(dot, wire);
-    return { l, dot, wire };
+    const curve = new CatmullRomCurve3([p, q.clone().lerp(p, 0.5).add(new Vector3(0, 0.05, 0.06)), q]);
+    const wire = mesh(new TubeGeometry(curve, 40, 0.014, 8), lamp(CYAN));
+    const bead = ball(0.05, lamp(CYAN));
+    glow(bead.material as MeshStandardMaterial, 1.4);
+    tank.add(dot, wire, bead);
+    return { l, dot, wire, bead, curve, far: p.distanceTo(q) };
   });
 
   const printer = group(world, 3.05, 0, 0.1);
@@ -78,49 +125,145 @@ const rag: Build = (world) => {
   const ready = lamp(GREEN);
   printer.add(ball(0.045, ready, [0.72, 0.36, 0.58]));
   const answer = group(printer);
-  answer.add(box(1.25, 1.75, 0.025, paper, undefined, 0.012), print(1, 0.95, lines(6), [0, 0.28, 0.016]));
-  for (const i of [0, 1]) {
-    answer.add(box(0.36, 0.22, 0.02, enamel("#0e9fb8"), [-0.32 + i * 0.44, -0.42, 0.02], 0.05), print(0.3, 0.18, words(`[${i + 1}]`, "#fff", "700 1px Inter"), [-0.32 + i * 0.44, -0.42, 0.034]));
-  }
-  const from = new Vector3(-3.05, 0.55, 0.2);
-  const top = new Vector3(-1.4, 3.1, 0.2);
-  const into = new Vector3(0.1, 2.0, 0);
-  const path = new CatmullRomCurve3([from, top, into, q]);
+  const reply = sheetOf(1.25, 1.75, (c, w, h) => {
+    inset(0.1, 0.09, 0.8, 0.54, lines(6))(c, w, h);
+    for (const i of [0, 1]) {
+      c.fillStyle = "#0e9fb8";
+      c.beginPath();
+      c.roundRect(w * (0.1 + i * 0.35), h * 0.68, w * 0.29, h * 0.125, w * 0.04);
+      c.fill();
+      inset(0.1 + i * 0.35, 0.68, 0.29, 0.125, words(`[${i + 1}]`, "#fff", "700 1px Inter"))(c, w, h);
+    }
+  });
+  answer.add(reply.m);
+  const spark = ball(0.085, lamp(GREEN));
+  glow(spark.material as MeshStandardMaterial, 1.5);
+  world.add(spark);
+  const toPrinter = new CatmullRomCurve3([q, new Vector3(0.9, 2.75, 0.3), new Vector3(2.3, 2.3, 0.2), new Vector3(3.05, 0.6, 0.1)]);
+
+  const path = new CatmullRomCurve3([new Vector3(-3.05, 0.47, 0.2), new Vector3(-2.75, 1.7, 0.45), new Vector3(-1.5, 2.95, 0.4), new Vector3(-0.1, 3.0, 0.2)]);
+  const m4 = new Matrix4();
+  const v = new Vector3();
+  const turn = new Quaternion();
+  const size = new Vector3();
+  const grey = new Color("#8fa2b8");
+  const warm = new Color(PAPER);
+  const tint = new Color();
+  const CUT = 1.95; // the moment the page comes apart
+  const ASK = 3.9;
   return {
-    w: 8.1, h: 3, still: 7.4,
+    w: 8.1, h: 3.3, still: 8.3,
     update: (time) => {
-      const t = time % 9.5;
-      const fly = ramp(t, 0.5, 2.5);
-      flyer.position.copy(path.getPoint(fly));
-      flyer.rotation.set(mix(-Math.PI / 2, 0.15, ramp(t, 0.5, 1.5)), 0, Math.sin(fly * Math.PI) * -0.35);
-      flyer.scale.setScalar(Math.max(0.001, 1 - ramp(t, 1.75, 2.55)));
-      const on = settle(t, 2.4, 2.9) * (1 - ramp(t, 8.8, 9.3));
-      query.scale.setScalar(Math.max(0.001, t < 2.4 ? 0.001 : on));
-      glow(query.material as MeshStandardMaterial, on);
-      hits.forEach(({ l, dot, wire }, i) => {
-        const k = ramp(t, 3 + i * 0.35, 3.4 + i * 0.35) * (1 - ramp(t, 8.6, 9.2));
-        glow(l, k);
-        dot.scale.setScalar(0.62 + k * 0.55);
-        wire.geometry.setDrawRange(0, Math.floor((wire.geometry.index!.count * k) / 6) * 6);
-        glow(wire.material as MeshStandardMaterial, k);
+      const t = time % 11;
+      // the page peels off the pile, sails over and hangs above the box
+      const fly = ramp(t, 0.2, CUT);
+      const shown = t < CUT;
+      flyer.m.visible = shown;
+      if (shown) {
+        flyer.m.position.copy(path.getPointAt(fly));
+        flyer.m.rotation.set(mix(-Math.PI / 2, -0.12, ramp(t, 0.35, 1.5)), 0, Math.sin(fly * Math.PI) * -0.3);
+        flyer.bend(1.15 * Math.sin(Math.PI * clamp((t - 0.2) / 1.5)) + 0.12 * Math.sin(t * 9) * Math.sin(fly * Math.PI));
+      }
+      // its pieces tumble into the box, one after another, each to its own place
+      const end = path.getPointAt(1, size);
+      const ex = end.x;
+      const ey = end.y;
+      const ez = end.z;
+      scraps.forEach(({ m, cx, cy }, i) => {
+        const go = (PIECES - i) * 0.05;
+        const k = ramp(t, CUT + go, CUT + go + 1.05);
+        m.visible = t >= CUT && k < 1;
+        if (!m.visible) return;
+        const h = homes[i];
+        const swirl = Math.sin(k * Math.PI);
+        const a = k * 4 + i;
+        m.position.set(mix(ex + cx, h.x, k) + Math.cos(a) * 0.28 * swirl, mix(ey + cy, h.y, k * k) + 0.12 * swirl, mix(ez, h.z, k) + Math.sin(a) * 0.28 * swirl);
+        m.rotation.set(-0.12 + k * (3 + noise(i) * 3), k * (2 + noise(i + 5) * 3), k * 2);
+        m.scale.setScalar(mix(1, 0.16, ramp(k, 0.35, 1)));
       });
-      const out = ramp(t, 4.4, 6.6);
-      answer.position.set(0, mix(-0.32, 1.42, out), mix(0, -0.06, out));
-      answer.rotation.x = -0.08;
-      answer.visible = t > 4.3;
-      answer.position.y -= ramp(t, 8.8, 9.4) * 1.9;
-      glow(ready, t > 4.2 && t < 6.7 ? 0.5 + 0.5 * Math.sin(t * 14) : ramp(t, 6.6, 6.8));
+      // points drift like dust in water, and bob as the question's ripple passes
+      const ripple = (t - ASK) * 1.5;
+      for (let i = 0; i < DOTS; i++) {
+        const h = homes[i];
+        v.set(h.x + Math.sin(time * 0.7 + i * 1.7) * 0.035, h.y + Math.sin(time * 0.9 + i * 2.3) * 0.045, h.z + Math.cos(time * 0.6 + i) * 0.035);
+        let big = 1;
+        let fresh = 0;
+        if (i < PIECES) {
+          const land = CUT + (PIECES - i) * 0.05 + 1;
+          big = t < land ? 1 - ramp(t, 0, 0.5) : settle(t, land, land + 0.5);
+          fresh = t < land ? 0 : 1 - ramp(t, land + 0.2, land + 1.6);
+        }
+        const hit = t > ASK ? bell(h.distanceTo(q) - ripple, 0.16) : 0;
+        cloud.setMatrixAt(i, m4.compose(v, turn, size.setScalar(Math.max(0.001, big * (1 + hit * 0.7)))));
+        cloud.setColorAt(i, tint.copy(grey).lerp(warm, Math.max(fresh, hit)));
+      }
+      cloud.instanceMatrix.needsUpdate = true;
+      if (cloud.instanceColor) cloud.instanceColor.needsUpdate = true;
+
+      // the question drops in, bobs, and sends out its ripple
+      const gone = ramp(t, 9.9, 10.5);
+      const drop = clamp((t - ASK + 0.65) / 0.65);
+      const bob = t > ASK ? Math.sin((t - ASK) * 7) * 0.14 * Math.exp(-(t - ASK) * 2.2) : 0;
+      query.position.set(q.x, mix(3.1, q.y, drop * drop) - bob, q.z);
+      query.scale.setScalar(Math.max(0.001, ramp(t, ASK - 0.65, ASK - 0.45) * (1 - gone)));
+      glow(query.material as MeshStandardMaterial, 1 + 0.25 * Math.sin(t * 5));
+      const spread = clamp(ripple / 1.05);
+      wave.visible = t > ASK && spread < 1;
+      wave.scale.setScalar(Math.max(0.001, spread * 0.84));
+      (wave.material as MeshStandardMaterial).opacity = 0.2 * (1 - spread);
+
+      // the nearest points answer when the ripple reaches them
+      hits.forEach(({ l, dot, wire, bead, curve, far }) => {
+        const found = ASK + far / 1.5;
+        const k = ramp(t, found, found + 0.25) * (1 - gone);
+        glow(l, k, 1.1);
+        dot.scale.setScalar(t < found ? 0.62 : mix(0.62, 1.2, settle(t, found, found + 0.5) * (1 - gone)));
+        const draw = ramp(t, found + 0.1, found + 0.75);
+        wire.visible = draw > 0.02 && gone < 1;
+        wire.geometry.setDrawRange(0, Math.floor((wire.geometry.index!.count * draw) / 48) * 48);
+        glow(wire.material as MeshStandardMaterial, k);
+        const run = ((t - found - 0.75) / 0.7) % 1;
+        bead.visible = t > found + 0.75 && t < 6.3;
+        if (bead.visible) {
+          bead.position.copy(curve.getPointAt(clamp(run)));
+          bead.scale.setScalar(Math.sin(run * Math.PI) + 0.01);
+        }
+      });
+
+      // what was found leaps to the printer, and the answer comes out line by line
+      const leap = ramp(t, 5.7, 6.55);
+      spark.visible = leap > 0 && leap < 1;
+      if (spark.visible) {
+        spark.position.copy(toPrinter.getPointAt(leap));
+        spark.scale.setScalar(0.35 + Math.sin(leap * Math.PI) * 0.9);
+      }
+      const feed = clamp((t - 6.5) / 1.5) * 9;
+      const out = (Math.floor(feed) + ramp(feed % 1, 0, 0.7)) / 9;
+      const lift = ramp(t, 9.7, 10.6);
+      answer.visible = t > 6.5 && lift < 1;
+      answer.position.set(0, mix(-0.34, 1.42, out) + lift * 0.9, -0.06 * out);
+      answer.rotation.set(-0.08 - lift * 0.3, 0, lift * 0.25);
+      answer.scale.setScalar(Math.max(0.001, 1 - ramp(lift, 0.35, 1)));
+      if (answer.visible) reply.bend(-0.16 * out + 0.05 * Math.sin(t * 2.1) * out + 0.09 * Math.sin((t - 8) * 9) * Math.exp(-Math.max(0, t - 8) * 2.5) * ramp(t, 7.9, 8));
+      printer.position.y = t > 6.5 && t < 8 ? Math.abs(Math.sin(feed * Math.PI)) * 0.012 : 0;
+      glow(ready, t > 6.4 && t < 8 ? 0.55 + 0.45 * Math.sin(t * 16) : ramp(t, 8, 8.2) * (1 - gone));
     },
   };
 };
 
-/* ── AI Job Agent: vacancies ride a belt through a scanner; the best match goes to the tray ── */
+/* ── AI Job Agent: vacancies ride a belt through a scanner; the best match leaps into the tray ── */
 const agents: Build = (world) => {
   const steel = metal("#7d8995", 0.36);
   const belt = group(world, 0, 0, 0);
   belt.add(box(8.4, 0.16, 1.5, matte("#11161c", 0.7), [0, 0.72, 0], 0.07));
   for (const z of [-0.82, 0.82]) belt.add(box(8.6, 0.24, 0.1, steel, [0, 0.72, z], 0.04));
   for (const x of [-3.6, 0, 3.6]) for (const z of [-0.7, 0.7]) belt.add(rod(0.06, 0.62, steel, [x, 0.31, z]));
+  const rollers = [-4.2, 4.2].map((x) => {
+    const roll = rod(0.13, 1.5, steel, [x, 0.72, 0]);
+    roll.rotation.x = Math.PI / 2;
+    belt.add(roll);
+    return roll;
+  });
   const cleats = Array.from({ length: 17 }, () => {
     const c = box(0.04, 0.02, 1.42, matte("#2c3641", 0.6), [0, 0.81, 0], 0);
     belt.add(c);
@@ -128,11 +271,10 @@ const agents: Build = (world) => {
   });
   const arch = group(world, -0.4, 0.6, 0);
   const shell = enamel("#e7ebef");
-  arch.add(box(0.62, 2.35, 0.24, shell, [0, 1.17, -1.02], 0.1), box(0.62, 2.35, 0.24, shell, [0, 1.17, 1.02], 0.1), box(0.62, 0.34, 2.28, shell, [0, 2.3, 0], 0.12));
+  arch.add(box(1.1, 2.6, 0.24, shell, [0, 0.8, -1.02], 0.1), box(1.5, 0.36, 1.75, shell, [0, 1.98, -0.27], 0.14));
   const beam = lamp(CYAN);
-  arch.add(box(0.1, 0.05, 1.7, beam, [0, 2.11, 0], 0.02));
-  const sheetLight = mesh(new PlaneGeometry(1.7, 1.9), new MeshStandardMaterial({ color: "#000", emissive: CYAN, emissiveIntensity: 0.8, transparent: true, opacity: 0.12, side: DoubleSide, depthWrite: false }), [0, 1.17, 0]);
-  sheetLight.rotation.y = Math.PI / 2;
+  arch.add(box(1.2, 0.06, 0.1, beam, [0, 1.79, 0.25], 0.02));
+  const sheetLight = mesh(new PlaneGeometry(1.3, 1.5), new MeshStandardMaterial({ color: "#000", emissive: CYAN, emissiveIntensity: 0.8, transparent: true, opacity: 0.12, side: DoubleSide, depthWrite: false }), [0, 1.02, 0.2]);
   sheetLight.userData.shadow = false;
   arch.add(sheetLight);
 
@@ -149,32 +291,83 @@ const agents: Build = (world) => {
   const GAP = 2.9;
   const LOOP = GAP * 3;
   const cards = jobs.map((j) => {
+    // the pivot is the bottom edge, so a card leans the way a standing card does
     const g = group(world);
-    g.add(box(1.32, 1, 0.07, matte(PAPER, 0.8), undefined, 0.05));
-    g.add(print(0.95, 0.24, words(j.name, INK, "700 1px Inter", "left"), [-0.08, 0.29, 0.045]), print(1.05, 0.34, lines(3), [-0.04, 0, 0.045]));
-    const tag = group(g, 0.28, -0.3, 0.05);
+    const c = group(g, 0, 0.5, 0);
+    c.add(box(1.32, 1, 0.07, matte(PAPER, 0.8), undefined, 0.05));
+    c.add(print(0.95, 0.24, words(j.name, INK, "700 1px Inter", "left"), [-0.08, 0.29, 0.045]), print(1.05, 0.34, lines(3), [-0.04, 0, 0.045]));
+    const tag = group(c, 0.28, -0.3, 0.05);
     tag.add(box(0.62, 0.28, 0.05, enamel(j.good ? "#0c9c6e" : "#64748b"), undefined, 0.12), print(0.52, 0.22, words(j.score, "#fff"), [0, 0, 0.03]));
-    return { ...j, g, tag };
+    return { ...j, g, c, tag };
   });
+  // the line of light that reads a card
+  const laser = mesh(new PlaneGeometry(1.3, 0.035), new MeshStandardMaterial({ color: "#000", emissive: CYAN, emissiveIntensity: 2.2, transparent: true, depthWrite: false }));
+  const wash = mesh(new PlaneGeometry(1.3, 0.3), new MeshStandardMaterial({ color: "#000", emissive: CYAN, emissiveIntensity: 0.9, transparent: true, depthWrite: false }));
+  laser.userData.shadow = wash.userData.shadow = false;
+
+  // the belt moves one card on, then waits while the card under the scanner is read
+  const STEP = 2.7;
+  const MOVE = 1.25;
+  const GATE = -0.4;
+  const travel = (t: number) => (Math.floor(t / STEP) + ramp(t % STEP, 0, MOVE)) * GAP;
+  const TOP = 0.83;
   return {
-    w: 8.9, h: 4.3, y: 1.12, yaw: 0.34, still: 5.5,
+    w: 8.9, h: 4.3, y: 1.12, yaw: 0.34, still: 2.45,
     update: (t) => {
-      const speed = 1.05;
-      cleats.forEach((c, i) => (c.position.x = ((i * 0.5 + t * speed) % 8.4) - 4.2));
-      let scan = 0;
-      cards.forEach(({ g, tag, good }, i) => {
-        const x = ((i * GAP + t * speed) % LOOP) - LOOP / 2;
-        const past = clamp((x + 0.1) / 0.45);
-        scan = Math.max(scan, 1 - clamp(Math.abs(x + 0.4) / 0.75));
-        tag.scale.setScalar(Math.max(0.001, x < -0.1 ? 0.001 : settle(past, 0, 1)));
-        const hop = good ? ramp(x, 1.05, 2.5) : 0;
-        g.position.set(mix(x, 2.35, hop), mix(1.33, 0.62, hop) + Math.sin(hop * Math.PI) * 1.05, mix(0, 1.72, hop));
-        g.rotation.set(mix(-0.16, -0.42, hop), mix(0, -0.25, Math.sin(hop * Math.PI)), 0);
-        const ends = Math.min(ramp(x, -LOOP / 2, -LOOP / 2 + 0.5), 1 - ramp(x, LOOP / 2 - 0.5, LOOP / 2));
-        g.scale.setScalar(Math.max(0.001, ends));
+      const gone = travel(t);
+      const push = (travel(t + 0.05) - 2 * gone + travel(t - 0.05)) / 0.0025; // how hard the belt pulls away or brakes
+      const wait = t % STEP;
+      cleats.forEach((c, i) => (c.position.x = ((i * 0.5 + gone) % 8.4) - 4.2));
+      rollers.forEach((o) => (o.rotation.y = gone / 0.13));
+      const read = clamp((wait - MOVE) / 0.85);
+      const reading = read > 0 && read < 1;
+      let caught = 0;
+      cards.forEach(({ g, c, tag, good }, i) => {
+        // stations: -3.3, under the arch at -0.4, and 2.5 beside the tray
+        const x = ((i * GAP + gone + GAP / 2) % LOOP) - GAP / 2 - 3.3;
+        const station = Math.round((x - GATE) / GAP); // -1, 0, 1
+        const here = Math.abs(x - GATE) < 0.02;
+        if (here && reading) {
+          c.add(laser, wash);
+          const sweep = 0.5 - 0.5 * Math.cos(read * Math.PI * 2); // down the card and back up
+          laser.position.set(0, mix(0.46, -0.46, sweep), 0.052);
+          wash.position.set(0, laser.position.y + (read < 0.5 ? 0.16 : -0.16), 0.051);
+          (wash.material as MeshStandardMaterial).opacity = 0.16;
+        }
+        // the score flips up once the card has been read
+        const scored = here ? settle(wait, MOVE + 0.8, MOVE + 1.2) : x > GATE ? 1 : 0;
+        tag.scale.setScalar(Math.max(0.001, here ? clamp((wait - MOVE - 0.8) / 0.12) : scored));
+        tag.rotation.x = (1 - scored) * 1.5;
+
+        const ends = ramp(x, -4.7, -3.95) * (1 - ramp(x, 3.1, 3.85));
+        const lean = clamp(Math.abs(push) / 22) * Math.sign(push) * 0.2;
+        const shake = wait > MOVE ? Math.sin((wait - MOVE) * 17) * 0.05 * Math.exp(-(wait - MOVE) * 5) : 0;
+        g.position.set(x, TOP, 0);
+        g.rotation.set(-0.16, 0, lean + shake);
+        g.scale.set(1, 1, 1).multiplyScalar(Math.max(0.001, ends));
+        if (good && station >= 1) {
+          // crouch, leap with half a turn, land in the tray, and sink away while the belt moves on
+          const onward = x > GATE + GAP + 0.01;
+          const since = onward ? 9 : Math.max(0, wait - MOVE + (x < GATE + GAP - 0.01 ? -9 : 0));
+          const crouch = ramp(since, 0.05, 0.22) * (1 - ramp(since, 0.22, 0.32));
+          const hop = clamp((since - 0.25) / 0.65);
+          const fly = Math.sin(hop * Math.PI);
+          const land = since > 0.9 ? Math.exp(-(since - 0.9) * 6) * Math.cos((since - 0.9) * 20) : 0;
+          if (since > 0) {
+            g.position.set(mix(GATE + GAP, 2.35, hop), mix(TOP, 0.12, hop * hop) + fly * 1.25, mix(0, 1.78, ramp(hop, 0, 1)));
+            g.rotation.set(mix(-0.16, -0.38, hop) - fly * 0.35, hop >= 1 ? 0 : ramp(hop, 0, 1) * Math.PI * 2, land * 0.06);
+            const squash = 1 - crouch * 0.16 - (since > 0.9 ? land * 0.1 : -fly * 0.06);
+            const sink = onward ? 1 - ramp(wait, 0, 0.45) : 1;
+            g.scale.set((2 - squash) * sink, squash * sink, sink).clampScalar(0.001, 2);
+            caught = since > 0.9 ? (onward ? 0 : land) : 0;
+          }
+        }
       });
-      glow(beam, 0.35 + scan * 1.2);
-      (sheetLight.material as MeshStandardMaterial).opacity = 0.05 + scan * 0.22;
+      laser.visible = wash.visible = reading;
+      tray.position.y = -Math.abs(caught) * 0.045;
+      tray.rotation.z = caught * 0.02;
+      glow(beam, 0.35 + (reading ? 0.9 + 0.3 * Math.sin(t * 20) : 0));
+      (sheetLight.material as MeshStandardMaterial).opacity = 0.05 + 0.2 * Math.sin(read * Math.PI);
     },
   };
 };
@@ -239,12 +432,12 @@ const mt: Build = (world) => {
   };
 };
 
-/* ── SyncVerse: sound leaves the speaker, travels along the pins and moves the lips ── */
+/* ── SyncVerse: a voice leaves the speaker, travels along the pins and arrives as the right mouth shapes ── */
 const lipsync: Build = (world) => {
-  const PINS = 19;
-  const LAG = 0.045;
-  const sp = group(world, -3.35, 0, 0);
-  sp.add(box(1.7, 2.35, 1.2, matte("#4a3426", 0.55), [0, 1.18, 0], 0.09), box(1.5, 2.15, 0.06, matte("#0b0f13", 0.8), [0, 1.18, 0.6], 0.05));
+  const PINS = 17;
+  const LAG = 0.04;
+  const sp = group(world, -3.2, 0, 0);
+  sp.add(box(1.6, 2.35, 1.2, matte("#4a3426", 0.55), [0, 1.18, 0], 0.09), box(1.4, 2.15, 0.06, matte("#0b0f13", 0.8), [0, 1.18, 0.6], 0.05));
   const rubber = matte("#1b2127", 0.5);
   const cone = group(sp, 0, 0.82, 0.64);
   const dish = rod(0.2, 0.2, matte("#39434d", 0.65), [0, 0, 0.02], 0.5);
@@ -252,97 +445,74 @@ const lipsync: Build = (world) => {
   cone.add(dish, ball(0.2, metal("#c3ccd4", 0.25), [0, 0, 0.06]));
   sp.add(ring(0.54, 0.07, rubber, [0, 0.82, 0.65]), ring(0.24, 0.04, rubber, [0, 1.84, 0.65]), ball(0.17, metal("#c3ccd4", 0.25), [0, 1.84, 0.58]));
 
-  const rail = group(world, 0, 0, 0.25);
-  rail.add(box(4, 0.2, 0.62, metal("#59646f", 0.4), [0, 0.1, 0], 0.07));
+  const rail = group(world, -0.5, 0, 0.3);
+  rail.add(box(3.5, 0.5, 0.62, enamel("#1c242d"), [0, 0.25, 0], 0.08));
+  const pin = cut(roundRect(0.1, 1, 0.05), 0.12, 0.015);
+  pin.translate(0, 0.5, -0.06);
   const pins = Array.from({ length: PINS }, (_, i) => {
-    const hot = i % 6 === 2;
-    const p = mesh(roundRectPin(), enamel(hot ? "#12a9c4" : "#dfe6ec"), [-1.8 + i * 0.2, 0.2, 0]);
+    const m = lamp(CYAN);
+    m.color.set("#cfd8df");
+    const p = mesh(pin, m, [-1.6 + i * 0.2, 0.5, 0]);
     rail.add(p);
-    return p;
+    return { p, m };
   });
+  // the sentence on the front of the rail; each word lights up while it is being said
+  const pen = document.createElement("canvas").getContext("2d")!;
+  pen.font = "600 100px Inter";
+  const captions = SENTENCES.map((sentence) => {
+    const line = group(rail, 0, 0.25, 0.32);
+    const em = sentence.map(({ word }) => pen.measureText(word).width / 100);
+    const total = em.reduce((a, b) => a + b, 0) + 0.3 * (em.length - 1);
+    const size = Math.min(0.27, 3.15 / total);
+    let x = (-total * size) / 2;
+    return {
+      line,
+      words: sentence.map(({ word }, i) => {
+        const m = print((em[i] * size) / 0.92, size / 0.72, words(word, "#fff", "600 1px Inter"), [x + (em[i] * size) / 2, 0, 0]);
+        x += (em[i] + 0.3) * size;
+        line.add(m);
+        return m.material as MeshStandardMaterial;
+      }),
+    };
+  });
+  captions.forEach(({ words: list }) => list.forEach((m) => ((m.emissive = new Color(CYAN)), (m.emissiveMap = m.map))));
+  const dim = new Color("#66727e");
+  const lit = new Color("#ffffff");
 
-  const face = group(world, 3.2, 0, 0);
-  face.add(rod(0.62, 0.12, metal("#59646f", 0.4), [0, 0.06, 0]), rod(0.07, 0.6, metal("#59646f", 0.4), [0, 0.35, -0.1]));
-  const back = rod(1.28, 0.16, matte("#151b22", 0.7), [0, 1.62, -0.16]);
-  back.rotation.x = Math.PI / 2;
-  face.add(back, ringFlat());
-  const mouth = group(face, 0, 1.62, 0.02);
-  const skin = enamel("#c23a4b");
-  const upper = new Lip(1, skin);
-  const lower = new Lip(-1, skin);
-  const hole = mesh(new SphereGeometry(1, 32, 16), matte("#1c0508", 1), [0, 0, -0.04]);
-  const teeth = box(1.05, 0.2, 0.12, enamel("#f6f1e7"), [0, 0.12, 0.07], 0.06);
-  const lowTeeth = box(0.86, 0.14, 0.1, enamel("#efe8da"), [0, -0.2, 0.05], 0.05);
-  mouth.add(hole, teeth, lowTeeth, upper.mesh, lower.mesh);
-  function ringFlat() {
-    return ring(1.28, 0.05, metal("#8a96a3", 0.3), [0, 1.62, -0.09]);
-  }
-  function roundRectPin() {
-    const g = cut(roundRect(0.1, 1, 0.05), 0.12, 0.015);
-    g.translate(0, 0.5, -0.06);
-    return g;
-  }
+  const face = group(world, 2.7, 1.85, -0.2);
+  const head = new Face();
+  head.group.scale.setScalar(1.27);
+  face.add(head.group);
   return {
-    w: 8.6, h: 3.1, still: 0.62,
+    w: 8.2, h: 3.15, y: 1.5, pitch: 0.16, still: WORDS[0][4].from + 0.3 + PINS * LAG,
     update: (t) => {
-      cone.position.z = 0.64 + speech(t) * 0.09;
-      pins.forEach((p, i) => (p.scale.y = 0.16 + speech(t - i * LAG) * 1.65));
-      const a = speech(t - PINS * LAG);
-      const round = 0.5 + 0.5 * Math.sin(t * 3.7); // "oo" against "ee"
-      const width = 0.86 - round * 0.17 * clamp(a * 2);
-      const open = a * (0.3 + round * 0.1);
-      upper.shape(width, open);
-      lower.shape(width, open);
-      hole.scale.set(width * 0.92, open + 0.03, 0.05);
-      teeth.position.y = open + 0.02;
-      teeth.visible = open > 0.07;
-      lowTeeth.position.y = -open - 0.02;
-      lowTeeth.visible = open > 0.16;
+      const heard = t - PINS * LAG;
+      // the cone pumps with the voice, with a fine tremble on top
+      cone.position.z = 0.64 + loudness(t) * (0.075 + 0.02 * Math.sin(t * 46));
+      pins.forEach(({ p, m }, i) => {
+        const at = t - i * LAG;
+        const k = loudness(at) * (0.74 + 0.26 * Math.sin(at * 31));
+        p.scale.y = 0.1 + k * 1.55;
+        glow(m, ramp(k, 0.25, 1), 0.75);
+      });
+      head.pose(heard);
+      // people nod a little on the loud syllables, and never hold perfectly still
+      const beat = (loudness(heard - 0.06) + loudness(heard + 0.02) + loudness(heard - 0.14)) / 3;
+      head.group.rotation.set(beat * 0.055 + Math.sin(t * 0.9) * 0.012, -0.22 + Math.sin(t * 0.63) * 0.05, Math.sin(t * 0.47 + 1) * 0.018);
+      const now = ((heard % SPEECH) + SPEECH) % SPEECH;
+      const second = now > WORDS[1][0].from - 0.35 ? 1 : 0;
+      captions.forEach(({ line, words: list }, n) => {
+        line.visible = n === second;
+        list.forEach((m, i) => {
+          const { from, to } = WORDS[n][i];
+          const on = ramp(now, from - 0.07, from + 0.03) * (1 - ramp(now, to - 0.02, to + 0.2));
+          m.color.copy(dim).lerp(lit, Math.max(on, 0.55 * ramp(now, to, to + 0.2)));
+          m.emissiveIntensity = on * 0.9;
+        });
+      });
     },
   };
 };
-
-/** One lip: a soft tube from corner to corner, reshaped every frame. */
-class Lip {
-  mesh: Mesh;
-  private static U = 40;
-  private static V = 14;
-  private pos: BufferAttribute;
-  constructor(private side: 1 | -1, m: MeshStandardMaterial) {
-    const g = new BufferGeometry();
-    const { U, V } = Lip;
-    this.pos = new BufferAttribute(new Float32Array((U + 1) * (V + 1) * 3), 3);
-    const idx: number[] = [];
-    for (let u = 0; u < U; u++)
-      for (let v = 0; v < V; v++) {
-        const a = u * (V + 1) + v;
-        const b = a + V + 1;
-        idx.push(a, b, a + 1, b, b + 1, a + 1);
-      }
-    g.setAttribute("position", this.pos);
-    g.setIndex(idx);
-    this.mesh = new Mesh(g, m);
-    this.mesh.frustumCulled = false;
-    m.side = DoubleSide;
-  }
-  shape(width: number, open: number) {
-    const { U, V } = Lip;
-    for (let u = 0; u <= U; u++) {
-      const a = (u / U) * Math.PI;
-      const s = Math.sin(a);
-      const x = -Math.cos(a) * width;
-      const bow = this.side === 1 ? 1 - 0.3 * Math.exp(-((x / 0.13) ** 2)) + 0.1 * Math.exp(-(((Math.abs(x) - 0.24) / 0.14) ** 2)) : 1.12;
-      const r = (0.035 + 0.15 * Math.pow(s, 0.8)) * bow;
-      const cy = this.side * (open * s + r * 0.92) + (1 - s) * 0.03;
-      for (let v = 0; v <= V; v++) {
-        const b = (v / V) * Math.PI * 2;
-        this.pos.setXYZ(u * (V + 1) + v, x, cy + Math.cos(b) * r, 0.05 + s * 0.2 + Math.sin(b) * r * 1.15);
-      }
-    }
-    this.pos.needsUpdate = true;
-    this.mesh.geometry.computeVertexNormals();
-  }
-}
 
 /* ── DevTools Control Center: three platforms on one desk, seven policy switches, the repositories behind ── */
 const GITHUB_MARK =
