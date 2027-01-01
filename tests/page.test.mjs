@@ -86,6 +86,32 @@ describe("contact form", () => {
     assert.ok(sent[0].elapsedMs > 0);
     await context.close();
   });
+
+  it("WhatsApp opens a chat with the message typed in, asks only for what it needs, and is not counted as a sent form", async () => {
+    const { page, context, sent } = await openPage(browser, server.url);
+    await page.evaluate(() => (window.open = (url) => void (window.opened = url)));
+    await page.locator('input[name="medium"][value="whatsapp"]').check({ force: true });
+    assert.equal(await page.locator("#c-reach, #c-ok").count(), 0);
+    await page.fill("#c-first", "Test");
+    await page.fill("#c-msg", "Tea & code at 5?");
+    await page.locator('#contact button[type="submit"]').click();
+    const url = new URL(await page.evaluate(() => window.opened));
+    assert.match(url.href, /^https:\/\/wa\.me\/\d{12}\?/);
+    assert.match(url.searchParams.get("text"), /this is Test\. Tea & code at 5\?/);
+    assert.equal(sent.length, 0);
+    const events = await page.evaluate(() => window.dataLayer.map((d) => d.event + ":" + d.link));
+    assert.ok(events.includes("contact_link_click:whatsapp"));
+    assert.ok(!events.some((e) => e.startsWith("contact_form_sent")));
+    await context.close();
+  });
+
+  it("Call shows the number and no form fields", async () => {
+    const { page, context } = await openPage(browser, server.url);
+    await page.locator('input[name="medium"][value="call"]').check({ force: true });
+    assert.equal(await page.locator("#c-first, #c-msg, #contact button[type=submit]").count(), 0);
+    assert.match(await page.locator('#contact form a[href^="tel:"]').getAttribute("href"), /^tel:\+\d{12}$/);
+    await context.close();
+  });
 });
 
 describe("keyboard and screen readers", () => {
